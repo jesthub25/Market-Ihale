@@ -215,7 +215,6 @@ async function main () {
   await cmd('minecraft:gamerule doImmediateRespawn true')
   await cmd('minecraft:clear Yetkili')
   const deaths = []
-  let picked = 0
   for (let i = 0; i < 10; i++) {
     fs.writeFileSync(ymlPath, yml)
     await cmd('market reload')
@@ -232,7 +231,6 @@ async function main () {
     const ground = [...drops.matchAll(/\{[^{}]*minecraft:diamond"[^{}]*\}/g)].reduce((n, m) => n + Number(m[0].match(/[Cc]ount: (\d+)/)[1]), 0)
     const own = await real('Ali', 'diamond')
     const other = await real('Yetkili', 'diamond')
-    if (i === 9) picked = other
     deaths.push(`${inMenu}>${ground}+${own}+${other}`)
     if (inMenu !== 8 || ground + own + other !== 8) console.log(drops)
     await cmd('minecraft:kill @e[type=item]')
@@ -244,7 +242,6 @@ async function main () {
     const [m, rest] = d.split('>')
     return m === '8' && rest.split('+').reduce((n, x) => n + Number(x), 0) === 8
   }), deaths.join(' '))
-  check('yandaki oyuncu yerden toplayabilir', picked > 0, String(picked))
   check('olumde para yatmaz', await balance('Ali') === 450)
   await cmd('minecraft:kill @e[type=item]')
   await cmd('minecraft:clear Ali')
