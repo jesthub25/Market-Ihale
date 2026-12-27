@@ -79,6 +79,13 @@ async function balance (name) {
   return Number(m[1].replace(/,/g, ''))
 }
 
+// Botun ekrani degil, sunucudaki gercek envanter (/clear ... 0 silmeden sayar)
+async function real (name, item) {
+  const out = await cmd(`minecraft:clear ${name} ${item} 0`)
+  const m = out.match(/Found (\d+) matching/)
+  return m ? Number(m[1]) : 0
+}
+
 async function openWith (bot, line) {
   const w = new Promise((resolve, reject) => {
     bot.once('windowOpen', resolve)
@@ -167,7 +174,10 @@ async function main () {
   for (let b = 0; b < 9; b++) await ali.clickWindow(b, b, 2).catch(() => {})
   await sleep(300)
   await close(ali, win)
-  check('sayi tusu ile de satilmaz', await balance('Ali') === 300 && count(ali, 'diamond') === 3 && count(ali, 'dirt') === 5)
+  {
+    const state = [await balance('Ali'), await real('Ali', 'diamond'), await real('Ali', 'dirt')]
+    check('sayi tusu ile de satilmaz', String(state) === '300,3,5', `${state} (bot ekrani: ${count(ali, 'diamond')}, ${count(ali, 'dirt')})`)
+  }
 
   // --- cift kapatma / ust uste acma ile cift odeme yok ---
   await cmd('minecraft:clear Ali')
@@ -276,7 +286,13 @@ async function main () {
   await shift(ali, win, 'emerald')
   check('menuye kondu', top(win).length === 1)
   await stop()
+  // Eski surumden gecis: config.yml'de /sat bolumu yoksa eklenir, diger ayarlar kalir
+  const cfgPath = path.join(PLUGIN, 'config.yml')
+  const cfg = fs.readFileSync(cfgPath, 'utf8')
+  fs.writeFileSync(cfgPath, cfg.slice(0, cfg.indexOf('# ==== /sat')).replace('maks-ihale: 10', 'maks-ihale: 7'))
   await start()
+  const upgraded = fs.readFileSync(cfgPath, 'utf8')
+  check('eski config.yml guncellenir', upgraded.includes('Kapatınca satılır') && upgraded.includes('maks-ihale: 7') && upgraded.split('\nsat:').length === 2)
   ali = await join('Ali')
   admin = await join('Yetkili')
   check('kapanista esya geri verilir', count(ali, 'emerald') === 9 && await balance('Ali') === 780, `${count(ali, 'emerald')} ${await balance('Ali')}`)
