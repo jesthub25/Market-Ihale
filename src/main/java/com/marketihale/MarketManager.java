@@ -8,7 +8,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Map;
@@ -149,9 +148,8 @@ public class MarketManager {
         cfg.set("alis.urunler", null);
         write("satis.urunler", satis);
         write("alis.urunler", alis);
-        String body = stripHeader(cfg.saveToString());
         try {
-            Files.write(file.toPath(), (HEADER + body).getBytes(StandardCharsets.UTF_8));
+            Util.writeYml(file, HEADER, cfg);
             known = file.lastModified();
         } catch (IOException e) {
             pl.getLogger().severe("gui.yml kaydedilemedi: " + e.getMessage());
@@ -174,17 +172,5 @@ public class MarketManager {
             cfg.set(b + ".hediye-altbaslik", m.giftSub == null ? "" : m.giftSub);
             cfg.set(b + ".esya", m.item);
         }
-    }
-
-    private static String stripHeader(String body) {
-        String[] lines = body.split("\n", -1);
-        int i = 0;
-        while (i < lines.length && (lines[i].startsWith("#") || lines[i].trim().isEmpty())) i++;
-        StringBuilder sb = new StringBuilder();
-        for (; i < lines.length; i++) {
-            sb.append(lines[i]);
-            if (i < lines.length - 1) sb.append('\n');
-        }
-        return sb.toString();
     }
 }

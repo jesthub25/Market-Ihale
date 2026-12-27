@@ -114,6 +114,7 @@ public class MarketCommand implements TabExecutor {
         ms.chat(p, "urun-eklendi", "%bolum%", satis ? "Satış (Satın Al menüsü)" : "Alış (Sat menüsü)",
                 "%slot%", key, "%paket%", m.item.getAmount(), "%fiyat%", pl.money(price),
                 "%stok%", stock < 0 ? "sınırsız" : String.valueOf(stock));
+        if (satis) pl.warnIfProfitable(p, m);
         pl.requestRefresh();
     }
 

@@ -4,6 +4,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -11,6 +12,11 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
@@ -227,6 +233,25 @@ public final class Util {
             it.setItemMeta(meta);
         }
         return it;
+    }
+
+    /** Yml'yi aciklama basligiyla yazar. Once gecici dosyaya yazilir: yarida kesilirse eski dosya bozulmaz. */
+    public static void writeYml(File file, String header, YamlConfiguration y) throws IOException {
+        String[] lines = y.saveToString().split("\n", -1);
+        int i = 0;
+        while (i < lines.length && (lines[i].startsWith("#") || lines[i].trim().isEmpty())) i++;
+        StringBuilder sb = new StringBuilder(header);
+        for (; i < lines.length; i++) {
+            sb.append(lines[i]);
+            if (i < lines.length - 1) sb.append('\n');
+        }
+        File tmp = new File(file.getParentFile(), file.getName() + ".tmp");
+        Files.write(tmp.toPath(), sb.toString().getBytes(StandardCharsets.UTF_8));
+        try {
+            Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 
     // ---------- Envanter islemleri (sadece 0-35 depolama slotlari) ----------

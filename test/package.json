@@ -1,0 +1,7 @@
+{
+  "name": "marketihale-test",
+  "private": true,
+  "dependencies": {
+    "mineflayer": "^4.33.0"
+  }
+}

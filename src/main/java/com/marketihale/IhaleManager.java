@@ -13,7 +13,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
@@ -138,23 +137,8 @@ public class IhaleManager {
             y.set(b + ".item", ih.item);
         }
         if (map.isEmpty()) y.createSection("ihaleler");
-        String body = y.saveToString();
-        String[] lines = body.split("\n", -1);
-        int i = 0;
-        while (i < lines.length && (lines[i].startsWith("#") || lines[i].trim().isEmpty())) i++;
-        StringBuilder sb = new StringBuilder(HEADER);
-        for (; i < lines.length; i++) {
-            sb.append(lines[i]);
-            if (i < lines.length - 1) sb.append('\n');
-        }
         try {
-            File tmp = new File(pl.getDataFolder(), "ihaleler.yml.tmp");
-            Files.write(tmp.toPath(), sb.toString().getBytes(StandardCharsets.UTF_8));
-            try {
-                Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException e) {
-                Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            }
+            Util.writeYml(file, HEADER, y);
             known = file.lastModified();
         } catch (IOException e) {
             pl.getLogger().severe("ihaleler.yml kaydedilemedi: " + e.getMessage());

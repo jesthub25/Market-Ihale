@@ -9,7 +9,13 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,11 +23,15 @@ import java.util.UUID;
 
 public class MarketPlugin extends JavaPlugin {
 
+    private static final String SAT_MARK = "# ==== /sat";
+
     private Messages messages;
     private MarketManager market;
     private IhaleManager ihale;
+    private FiyatManager fiyat;
     private MarketGui marketGui;
     private IhaleGui ihaleGui;
+    private SatGui satGui;
     private PromptManager prompts;
     private final Cooldowns cooldowns = new Cooldowns();
     private boolean refreshQueued;
@@ -34,6 +44,7 @@ public class MarketPlugin extends JavaPlugin {
         saveDefaultConfig();
         if (!new File(getDataFolder(), "gui.yml").exists()) saveResource("gui.yml", false);
         configFile = new File(getDataFolder(), "config.yml");
+        addSatSettings();
         configKnown = configFile.lastModified();
 
         messages = new Messages(this);
@@ -41,8 +52,11 @@ public class MarketPlugin extends JavaPlugin {
         market.load();
         ihale = new IhaleManager(this);
         ihale.load();
+        fiyat = new FiyatManager(this);
+        fiyat.load();
         marketGui = new MarketGui(this);
         ihaleGui = new IhaleGui(this);
+        satGui = new SatGui(this);
         prompts = new PromptManager(this);
 
         Bukkit.getPluginManager().registerEvents(new GuiListener(this), this);
@@ -50,6 +64,10 @@ public class MarketPlugin extends JavaPlugin {
         IhaleCommand ic = new IhaleCommand(this);
         register("ihale", ic);
         register("ihalelerim", ic);
+        SatCommand sc = new SatCommand(this);
+        register("sat", sc);
+        register("sell", sc);
+        register("fiyat", sc);
 
         int sec = getConfig().getInt("dosya-izleme-saniye", 3);
         if (sec > 0) Bukkit.getScheduler().runTaskTimer(this, this::watch, 60L, sec * 20L);
@@ -61,6 +79,7 @@ public class MarketPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (satGui != null) satGui.shutdown();
         for (UUID id : new ArrayList<>(viewers.keySet())) {
             Player p = Bukkit.getPlayer(id);
             if (p != null) p.closeInventory();
@@ -76,11 +95,38 @@ public class MarketPlugin extends JavaPlugin {
         }
     }
 
+    /** Eski surumden kalan config.yml'ye /sat ayarlarini ekler (mevcut ayarlar ve aciklamalar degismez). */
+    private void addSatSettings() {
+        if (getConfig().isSet("sat")) return;
+        try (InputStream in = getResource("config.yml")) {
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] b = new byte[4096];
+            for (int n; (n = in.read(b)) > 0; ) buf.write(b, 0, n);
+            String all = new String(buf.toByteArray(), StandardCharsets.UTF_8);
+            String part = "\n\n" + all.substring(all.indexOf(SAT_MARK));
+            Files.write(configFile.toPath(), part.getBytes(StandardCharsets.UTF_8), StandardOpenOption.APPEND);
+            reloadConfig();
+        } catch (IOException e) {
+            getLogger().warning("config.yml'ye /sat ayarlari eklenemedi, varsayilanlar kullaniliyor: " + e.getMessage());
+        }
+    }
+
+    /** Urun marketten /sat fiyatindan ucuza alinabiliyorsa (sinirsiz para acigi) yetkiliyi uyarir. */
+    public void warnIfProfitable(Player p, MarketItem m) {
+        Double sat = m.giveItem ? fiyat.get(m.item) : null;
+        double unit = m.price / m.item.getAmount();
+        if (sat != null && sat > unit) {
+            messages.chat(p, "sat.mesajlar.kar-uyarisi", "%urun%", Util.itemName(m.item),
+                    "%fiyat%", money(sat), "%market%", money(unit));
+        }
+    }
+
     private void watch() {
         boolean c = configFile.lastModified() != configKnown;
         boolean g = market.changedExternally();
         boolean i = ihale.changedExternally();
-        if (!c && !g && !i) return;
+        boolean f = fiyat.changedExternally();
+        if (!c && !g && !i && !f) return;
         if (c) {
             reloadConfig();
             configKnown = configFile.lastModified();
@@ -94,6 +140,7 @@ public class MarketPlugin extends JavaPlugin {
             getLogger().info("ihaleler.yml yenilendi.");
             ihaleGui.refreshAll();
         }
+        if (f && fiyat.reload()) getLogger().info("fiyatlar.yml yenilendi.");
     }
 
     public void reloadAll() {
@@ -101,6 +148,7 @@ public class MarketPlugin extends JavaPlugin {
         configKnown = configFile.lastModified();
         market.reload();
         ihale.reload();
+        fiyat.reload();
         marketGui.refreshAll();
         ihaleGui.refreshAll();
     }
@@ -159,6 +207,14 @@ public class MarketPlugin extends JavaPlugin {
 
     public IhaleManager ihale() {
         return ihale;
+    }
+
+    public FiyatManager fiyat() {
+        return fiyat;
+    }
+
+    public SatGui satGui() {
+        return satGui;
     }
 
     public MarketGui marketGui() {

@@ -3,8 +3,10 @@ version: ${project.version}
 main: com.marketihale.MarketPlugin
 api-version: 1.16
 author: Jestron
-description: Vault tabanli market ve ihale sistemi
+description: Vault tabanli market, ihale ve /sat sistemi
 depend: [Vault]
+# /sell komutu Essentials yerine bu eklentiye ait olsun
+loadbefore: [Essentials]
 
 commands:
   market:
@@ -22,8 +24,29 @@ commands:
     usage: /ihalelerim
     permission: ihale.kullan
     permission-message: "§cBu komutu kullanma yetkin yok."
+  sat:
+    description: Esya satma menusu
+    usage: /sat
+    permission: sat.kullan
+    permission-message: "§cBu komutu kullanma yetkin yok."
+  sell:
+    description: Esya satma menusu
+    usage: /sell
+    permission: sat.kullan
+    permission-message: "§cBu komutu kullanma yetkin yok."
+  fiyat:
+    description: Elindeki esyanin /sat fiyatini ayarla
+    usage: /fiyat <ekle|sil|bak>
+    permission: fiyat.admin
+    permission-message: "§cBu komutu kullanma yetkin yok."
 
 permissions:
+  sat.kullan:
+    description: /sat ve /sell
+    default: true
+  fiyat.admin:
+    description: /fiyat ekle, sil, bak
+    default: op
   market.*:
     description: Tum market yetkileri
     default: op

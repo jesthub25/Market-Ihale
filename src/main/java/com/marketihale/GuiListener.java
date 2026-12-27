@@ -12,6 +12,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
 public class GuiListener implements Listener {
@@ -22,13 +23,22 @@ public class GuiListener implements Listener {
         this.pl = pl;
     }
 
+    /** Normal sandiklarda getHolder() blogun kopyasini cikarir; menulerimizin konumu olmadigi icin onlari hic okuma. */
+    private InventoryHolder holder(Inventory inv) {
+        return inv.getLocation() == null ? inv.getHolder() : null;
+    }
+
     private boolean ours(InventoryHolder h) {
         return h instanceof MarketGui.Holder || h instanceof IhaleGui.Holder;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onClick(InventoryClickEvent e) {
-        InventoryHolder h = e.getInventory().getHolder();
+        InventoryHolder h = holder(e.getInventory());
+        if (h instanceof SatGui.Holder) {
+            if (!e.isCancelled()) pl.satGui().click(e, (SatGui.Holder) h);
+            return;
+        }
         if (!ours(h)) return;
         // Menulerde hicbir envanter islemine izin yok
         e.setCancelled(true);
@@ -52,21 +62,26 @@ public class GuiListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onCreative(InventoryCreativeEvent e) {
-        if (ours(e.getInventory().getHolder())) e.setCancelled(true);
+        if (ours(holder(e.getInventory()))) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDrag(InventoryDragEvent e) {
-        if (ours(e.getInventory().getHolder())) e.setCancelled(true);
+        InventoryHolder h = holder(e.getInventory());
+        if (h instanceof SatGui.Holder) pl.satGui().drag(e, (SatGui.Holder) h);
+        else if (ours(h)) e.setCancelled(true);
     }
 
     @EventHandler
     public void onClose(InventoryCloseEvent e) {
-        if (ours(e.getInventory().getHolder())) pl.untrack(e.getPlayer().getUniqueId());
+        InventoryHolder h = holder(e.getInventory());
+        if (h instanceof SatGui.Holder) pl.satGui().closed((Player) e.getPlayer(), (SatGui.Holder) h);
+        else if (ours(h)) pl.untrack(e.getPlayer().getUniqueId());
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
+        pl.satGui().quit(e.getPlayer());
         pl.untrack(e.getPlayer().getUniqueId());
         pl.prompts().clear(e.getPlayer().getUniqueId());
         pl.cooldowns().clear(e.getPlayer().getUniqueId());

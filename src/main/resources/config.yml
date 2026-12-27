@@ -219,3 +219,29 @@ mesajlar:
     baslik: "&aİhale Kaldırıldı"
   satildi-bildirim:
     chat: "&a%alici% ihaledeki &f%urun% &7x&f%adet% &aeşyanı satın aldı! &7Kazanç: &f%fiyat%"
+
+# ==== /sat (/sell) ====
+# Oyuncu esyalari menuye koyar, menu kapaninca satilir. Fiyatlar: fiyatlar.yml veya oyunda /fiyat ekle <fiyat>
+sat:
+  baslik: "&8Sat &7» Kapatınca satılır"
+  bekleme-saniye: 1            # menuyu tekrar acma arasi (sn)
+  cokme-korumasi: true         # satistan sonra oyuncu verisi hemen kaydedilir (sunucu cokerse esya kopyalanmaz)
+  mesajlar:
+    satildi:
+      chat: "&f%adet% &aeşya satıldı. &7Kazanç: &f%fiyat%"
+      baslik: "&aSatış Başarılı"
+      altbaslik: "&7+%fiyat%"
+    fiyati-yok:
+      chat: "&f%urun% &ciçin satış fiyatı yok."
+    iade:
+      chat: "&eFiyatı olmayan &f%adet% &eeşya geri verildi."
+    fiyat-kullanim:
+      chat: "&eKullanım: /fiyat ekle <fiyat> &7| &e/fiyat sil &7| &e/fiyat bak &7(eşya elindeyken)"
+    fiyat-eklendi:
+      chat: "&f%urun% &aadet fiyatı: &f%fiyat%"
+    fiyat-silindi:
+      chat: "&f%urun% &aartık /sat ile satılamaz."
+    fiyat-bilgi:
+      chat: "&f%urun% &7adet fiyatı: &a%fiyat%"
+    kar-uyarisi:
+      chat: "&cDikkat: &f%urun% &cmarkette &f%market%&c, /sat fiyatı &f%fiyat%&c. Oyuncular alıp satarak sınırsız para kazanabilir!"
