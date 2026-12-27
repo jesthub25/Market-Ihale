@@ -93,7 +93,7 @@ public class SatGui {
         }
         if (reject(p, in)) {
             e.setCancelled(true);
-            if (ct == ClickType.SWAP_OFFHAND) pl.later(p::updateInventory);
+            if (ct == ClickType.SWAP_OFFHAND || ct == ClickType.NUMBER_KEY) pl.later(p::updateInventory);
         }
     }
 
