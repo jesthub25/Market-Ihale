@@ -210,21 +210,41 @@ async function main () {
   check('cikis kopyalama yok', count(ali, 'diamond') === 0)
 
   // --- menu acikken fiyat silinir + oyuncu olur: esya kaybolmaz ---
-  await cmd('minecraft:give Ali diamond 8')
-  win = await openWith(ali, '/sat')
-  await shift(ali, win, 'diamond')
   const ymlPath = path.join(PLUGIN, 'fiyatlar.yml')
   const yml = fs.readFileSync(ymlPath, 'utf8')
-  fs.writeFileSync(ymlPath, yml.replace('  DIAMOND: 10.0', '  EMERALD: 5'))
-  await cmd('market reload', 800)
   await cmd('minecraft:gamerule doImmediateRespawn true')
-  await cmd('minecraft:tp Ali ~ ~ ~')
-  await cmd('minecraft:kill Ali', 1500)
-  const drops = await cmd('minecraft:execute as @e[type=item] run data get entity @s Item', 800)
-  const total = [...drops.matchAll(/diamond"[^\n]*?[Cc]ount: (\d+)|[Cc]ount: (\d+)b?, id: "minecraft:diamond"|id: "minecraft:diamond", [Cc]ount: (\d+)/g)]
-    .reduce((n, m) => n + Number(m[1] || m[2] || m[3]), 0)
-  check('olunce esya kaybolmaz/kopyalanmaz', total + count(ali, 'diamond') === 8, `yerde ${total}, envanterde ${count(ali, 'diamond')}`)
-  if (total + count(ali, 'diamond') !== 8) console.log(drops)
+  await cmd('minecraft:clear Yetkili')
+  const deaths = []
+  let picked = 0
+  for (let i = 0; i < 10; i++) {
+    fs.writeFileSync(ymlPath, yml)
+    await cmd('market reload')
+    // Son turda diger oyuncu tam yaninda durur ve yere dusenleri toplar; digerlerinde uzaktadir
+    await cmd('minecraft:execute at Ali run tp Yetkili ' + (i === 9 ? '~ ~ ~' : '~30 ~ ~30'))
+    await cmd('minecraft:give Ali diamond 8')
+    win = await openWith(ali, '/sat')
+    await shift(ali, win, 'diamond')
+    const inMenu = top(win).reduce((n, it) => n + it.count, 0)
+    fs.writeFileSync(ymlPath, yml.replace('  DIAMOND: 10.0', '  EMERALD: 5'))
+    await cmd('market reload')
+    await cmd('minecraft:kill Ali', 1500)
+    const drops = await cmd('minecraft:execute as @e[type=item] run data get entity @s Item', 600)
+    const ground = [...drops.matchAll(/\{[^{}]*minecraft:diamond"[^{}]*\}/g)].reduce((n, m) => n + Number(m[0].match(/[Cc]ount: (\d+)/)[1]), 0)
+    const own = await real('Ali', 'diamond')
+    const other = await real('Yetkili', 'diamond')
+    if (i === 9) picked = other
+    deaths.push(`${inMenu}>${ground}+${own}+${other}`)
+    if (inMenu !== 8 || ground + own + other !== 8) console.log(drops)
+    await cmd('minecraft:kill @e[type=item]')
+    await cmd('minecraft:clear Ali')
+    await cmd('minecraft:clear Yetkili')
+  }
+  // menude > yerde + kendi envanteri + yandaki oyuncu
+  check('10 olumde esya kaybolmaz/kopyalanmaz', deaths.every(d => {
+    const [m, rest] = d.split('>')
+    return m === '8' && rest.split('+').reduce((n, x) => n + Number(x), 0) === 8
+  }), deaths.join(' '))
+  check('yandaki oyuncu yerden toplayabilir', picked > 0, String(picked))
   check('olumde para yatmaz', await balance('Ali') === 450)
   await cmd('minecraft:kill @e[type=item]')
   await cmd('minecraft:clear Ali')
