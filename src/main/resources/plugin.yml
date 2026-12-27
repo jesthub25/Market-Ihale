@@ -1,0 +1,59 @@
+name: MarketIhale
+version: ${project.version}
+main: com.marketihale.MarketPlugin
+api-version: 1.16
+author: Jestron
+description: Vault tabanli market ve ihale sistemi
+depend: [Vault]
+
+commands:
+  market:
+    description: Market menusu ve market yonetimi
+    usage: /market
+    permission: market.kullan
+    permission-message: "§cBu komutu kullanma yetkin yok."
+  ihale:
+    description: Ihale sistemi
+    usage: /ihale
+    permission: ihale.kullan
+    permission-message: "§cBu komutu kullanma yetkin yok."
+  ihalelerim:
+    description: Kendi ihalelerini yonet
+    usage: /ihalelerim
+    permission: ihale.kullan
+    permission-message: "§cBu komutu kullanma yetkin yok."
+
+permissions:
+  market.*:
+    description: Tum market yetkileri
+    default: op
+    children:
+      market.kullan: true
+      market.admin: true
+  market.kullan:
+    description: /market menusunu acma, satin alma ve satis yapma
+    default: true
+  market.admin:
+    description: /market urunsatis, urunalis, urunsil, reload
+    default: op
+    children:
+      market.kullan: true
+  ihale.*:
+    description: Tum ihale yetkileri
+    default: op
+    children:
+      ihale.kullan: true
+      ihale.ekle: true
+      ihale.admin: true
+  ihale.kullan:
+    description: /ihale, /ihale <oyuncu>, /ihalelerim ve ihaleden satin alma
+    default: true
+  ihale.ekle:
+    description: /ihale ekle
+    default: true
+  ihale.admin:
+    description: /ihale reload
+    default: op
+    children:
+      ihale.kullan: true
+      ihale.ekle: true

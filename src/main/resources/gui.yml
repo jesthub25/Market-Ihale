@@ -1,0 +1,85 @@
+dolgu: GRAY_STAINED_GLASS_PANE
+geri-buton:
+  malzeme: ARROW
+  isim: "&cGeri"
+  lore:
+    - "&7Önceki menüye dön."
+ana-menu:
+  baslik: "&8Market"
+  satin-al:
+    slot: 11
+    malzeme: EMERALD
+    isim: "&aSatın Al"
+    parlama: true
+    lore:
+      - "&7Marketin sattığı ürünleri"
+      - "&7buradan satın alabilirsin."
+  oyuncu:
+    slot: 13
+    isim: "&e%oyuncu%"
+    lore:
+      - "&7Bakiye: &a%bakiye%"
+  sat:
+    slot: 15
+    malzeme: GOLD_INGOT
+    isim: "&6Sat"
+    parlama: true
+    lore:
+      - "&7Marketin satın aldığı ürünleri"
+      - "&7buradan satabilirsin."
+satis:
+  baslik: "&8Market &7» &aSatın Al"
+  sinirsiz-yazi: "Sınırsız"
+  geri-slot: 22
+  urun-lore:
+    - ""
+    - "&7Fiyat: &a%fiyat% &8(%paket% adet)"
+    - "&7Stok: &f%stok%"
+    - ""
+    - "&eTıkla ve satın al"
+  detay:
+    baslik: "&8Satın Al &7» Detay"
+    geri-slot: 18
+    miktarlar: [1, 5, 10]
+    slotlar: [21, 22, 23]
+    urun-lore:
+      - ""
+      - "&7Paket fiyatı: &a%fiyat% &8(%paket% adet)"
+      - "&7Stok: &f%stok%"
+    dugme:
+      malzeme: LIME_STAINED_GLASS_PANE
+      isim: "&a%miktar% Adet Satın Al"
+      lore:
+        - "&7Alacağın eşya: &f%esya%"
+        - "&7Ödeyeceğin: &a%toplam%"
+alis:
+  baslik: "&8Market &7» &6Sat"
+  sinirsiz-yazi: "Sınırsız"
+  geri-slot: 22
+  urun-lore:
+    - ""
+    - "&7Alış fiyatı: &a%fiyat% &8(%paket% adet)"
+    - "&7Stok: &f%stok%"
+    - ""
+    - "&eTıkla ve sat"
+  detay:
+    baslik: "&8Sat &7» Detay"
+    geri-slot: 18
+    miktarlar: [1, 10, 0]
+    slotlar: [21, 22, 23]
+    urun-lore:
+      - ""
+      - "&7Alış fiyatı: &a%fiyat% &8(%paket% adet)"
+      - "&7Stok: &f%stok%"
+    dugme:
+      malzeme: ORANGE_STAINED_GLASS_PANE
+      isim: "&6%miktar%'li Sat"
+      lore:
+        - "&7Satacağın eşya: &f%esya%"
+        - "&7Kazanacağın: &a%toplam%"
+    dugme-tumu:
+      malzeme: RED_STAINED_GLASS_PANE
+      isim: "&cTümünü Sat"
+      lore:
+        - "&7Satacağın eşya: &f%esya%"
+        - "&7Kazanacağın: &a%toplam%"

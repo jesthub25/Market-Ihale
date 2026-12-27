@@ -1,0 +1,221 @@
+# MarketIhale - config.yml
+# Degisiklikler birkac saniye icinde otomatik uygulanir (/market reload veya /ihale reload ile anlik).
+# Renk kodlari: &a, &l ... ve hex: &#RRGGBB
+
+onek: "&8[&6Market&8] "
+para-sembolu: "$"
+dosya-izleme-saniye: 3        # yml dosyalari bu aralikla kontrol edilir (0 = kapali)
+iptal-kelimesi: "iptal"
+sohbet-zaman-asimi: 30        # saniye
+baslik-sure:                  # tick
+  giris: 5
+  kalis: 40
+  cikis: 10
+hediye-baslik-gecikme: 50     # tick
+
+# Bekleme sureleri (anti-spam)
+bekleme:
+  gui-tiklama-ms: 200          # menu tiklamalari arasi en az sure (ms)
+  ihale-satin-alma-ms: 500     # ihaleden satin alma islemleri arasi (ms)
+  ihale-ekle-saniye: 3         # /ihale ekle arasi (sn)
+  ihale-duzenle-saniye: 1      # fiyat/adet degistirme ve kaldirma arasi (sn)
+
+# Ihale ayarlari
+maks-ihale: 10                # oyuncu basina (en fazla 18). "ihale.limit.<sayi>" yetkisi ile oyuncuya ozel arttirilabilir
+maks-adet: 2304               # tek ihalede en fazla adet
+min-fiyat: 0.01
+max-fiyat: 1000000000
+vergi-yuzde: 0                # saticidan kesilecek vergi (0-100)
+kendi-ihalesini-alabilir: false
+yaratici-mod-engel: true      # yaratici moddaki oyuncular ihale ekleyemez / markete esya satamaz
+yasakli-esyalar:
+  - BEDROCK
+  - BARRIER
+  - COMMAND_BLOCK
+  - CHAIN_COMMAND_BLOCK
+  - REPEATING_COMMAND_BLOCK
+  - STRUCTURE_BLOCK
+  - JIGSAW
+log-islemler: true
+
+ihale-gui:
+  baslik-liste: "&8İhale &7» Sayfa %sayfa%/%toplam%"
+  baslik-oyuncu: "&8İhale &7» %oyuncu% &8(%sayfa%/%toplam%)"
+  baslik-benim: "&8İhalelerim"
+  baslik-duzenle: "&8İhale Düzenle"
+  dolgu: GRAY_STAINED_GLASS_PANE
+  lore:
+    - ""
+    - "&7Satıcı: &f%satici%"
+    - "&7Adet: &f%adet%"
+    - "&7Adet Fiyatı: &a%fiyat%"
+    - "&7Toplam: &a%toplam%"
+  tik-tek:
+    - ""
+    - "&eSol tık: &fSatın al"
+  tik-cok:
+    - ""
+    - "&eSol tık: &fSatın al &7(adet sohbete yazılır)"
+  tik-kendi:
+    - ""
+    - "&7Bu senin ihalen &8(/ihalelerim)"
+  tik-duzenle:
+    - ""
+    - "&eSol/Sağ tık: &fDüzenle"
+  onceki-sayfa:
+    malzeme: ARROW
+    isim: "&e« Önceki Sayfa"
+    lore:
+      - "&7Sayfa: &f%sayfa%/%toplam%"
+  sonraki-sayfa:
+    malzeme: ARROW
+    isim: "&eSonraki Sayfa »"
+    lore:
+      - "&7Sayfa: &f%sayfa%/%toplam%"
+  bilgi:
+    malzeme: BOOK
+    isim: "&6Sayfa %sayfa%/%toplam%"
+    lore:
+      - "&7Toplam ihale: &f%ihale%"
+  ihalelerim:
+    malzeme: CHEST
+    isim: "&aİhalelerim"
+    lore:
+      - "&7Kendi ihalelerini yönet."
+  kapat:
+    malzeme: BARRIER
+    isim: "&cKapat"
+  geri:
+    malzeme: ARROW
+    isim: "&cGeri"
+    lore:
+      - "&7Önceki menüye dön."
+  tum-ihaleler:
+    malzeme: ENDER_CHEST
+    isim: "&aTüm İhaleler"
+  fiyat-degistir:
+    malzeme: GOLD_INGOT
+    isim: "&6Fiyatı Değiştir"
+    lore:
+      - "&7Mevcut fiyat: &a%fiyat%"
+  adet-degistir:
+    malzeme: HOPPER
+    isim: "&bAdedi Değiştir"
+    lore:
+      - "&7Mevcut adet: &f%adet%"
+  kaldir:
+    malzeme: RED_CONCRETE
+    isim: "&cİhaleden Kaldır"
+    lore:
+      - "&7Eşya envanterine geri verilir."
+
+mesajlar:
+  ekonomi-yok:
+    chat: "&cEkonomi sistemi bulunamadı!"
+  yetki-yok:
+    chat: "&cBunun için yetkin yok."
+  sadece-oyuncu:
+    chat: "&cBu komut sadece oyuncular içindir."
+  urun-yok:
+    chat: "&cBu ürün artık markette yok."
+  stok-yetersiz:
+    chat: "&cYeterli stok yok! Kalan: &f%stok%"
+    baslik: "&cStok Yetersiz"
+    altbaslik: "&7Kalan stok: %stok%"
+  para-yetersiz:
+    chat: "&cParan yetmiyor! Gereken: &f%fiyat%"
+    baslik: "&cParan Yetmiyor"
+    altbaslik: "&7Gereken: %fiyat%"
+  envanter-dolu:
+    chat: "&cEnvanterin dolu! Boşaltıp tekrar dene."
+    baslik: "&cEnvanter Dolu"
+    altbaslik: "&7Boşaltıp tekrar dene"
+  esya-yetersiz:
+    chat: "&cEnvanterinde yeterli eşya yok."
+    baslik: "&cEşya Yetersiz"
+    altbaslik: "&7Envanterinde yeterli eşya yok"
+  satin-alim-basarili:
+    chat: "&a%urun% &7x&f%adet% &asatın alındı. &7Ödenen: &f%fiyat%"
+    baslik: "&aSatın Alım Başarılı"
+    altbaslik: "&7%adet% adet - %fiyat%"
+  satis-basarili:
+    chat: "&a%urun% &7x&f%adet% &asatıldı. &7Kazanç: &f%fiyat%"
+    baslik: "&aSatış Başarılı"
+    altbaslik: "&7+%fiyat%"
+  bekleme:
+    chat: "&cLütfen &f%sure% sn &cbekle."
+  hata:
+    chat: "&cBir hata oluştu, işlem iptal edildi."
+  islem-iptal:
+    chat: "&eİşlem iptal edildi."
+  sure-doldu:
+    chat: "&eSüre doldu, işlem iptal edildi."
+  gecersiz-sayi:
+    chat: "&cGeçerli bir sayı yazmadın, işlem iptal edildi."
+  gecersiz-adet:
+    chat: "&cGeçersiz adet! En fazla: &f%max%"
+  bilinmeyen:
+    chat: "&cBilinmeyen alt komut."
+  reload-ok:
+    chat: "&aTüm yml dosyaları yeniden yüklendi."
+  kullanim-urunsatis:
+    chat: "&eKullanım: /market urunsatis <fiyat> <stok|sinirsiz>"
+  kullanim-urunalis:
+    chat: "&eKullanım: /market urunalis <fiyat> <stok|sinirsiz>"
+  kullanim-urunsil:
+    chat: "&eKullanım: /market urunsil <satis|alis> <slot>"
+  elinde-esya-yok:
+    chat: "&cElinde bir eşya tutmalısın."
+  gecersiz-fiyat:
+    chat: "&cGeçersiz fiyat."
+  gecersiz-stok:
+    chat: "&cGeçersiz stok. Pozitif sayı veya 'sinirsiz' yaz."
+  bolum-dolu:
+    chat: "&cBu bölüm dolu (en fazla %max% ürün)."
+  urun-eklendi:
+    chat: "&a%bolum% bölümüne eklendi. &7Slot: &f%slot% &7Paket: &f%paket% adet &7Fiyat: &f%fiyat% &7Stok: &f%stok%"
+  urun-silindi:
+    chat: "&a%bolum% bölümünden slot %slot% silindi."
+  slot-yok:
+    chat: "&cBu slotta ürün yok."
+  ihale-kullanim:
+    chat: "&eKullanım: /ihale ekle <fiyat> <adet|hepsi>"
+  ihale-eklendi:
+    chat: "&a%urun% &7x&f%adet% &aihaleye eklendi. &7Adet fiyatı: &f%fiyat%"
+    baslik: "&aİhaleye Eklendi"
+    altbaslik: "&7%adet% adet - adet fiyatı %fiyat%"
+  elinde-yok:
+    chat: "&cElinizde o kadar eşya yok! Elindeki: &f%var%"
+  limit-doldu:
+    chat: "&cEn fazla %limit% ihaleye sahip olabilirsin."
+  yaratici-engel-satis:
+    chat: "&cYaratıcı modda markete eşya satamazsın."
+  yasakli-esya:
+    chat: "&cBu eşya ihaleye konulamaz."
+  yaratici-engel:
+    chat: "&cYaratıcı modda ihaleye eşya konulamaz."
+  ihale-yok:
+    chat: "&cBu ihale artık yok."
+  kendi-ihale:
+    chat: "&cKendi ihaleni satın alamazsın."
+  oyuncu-ihale-yok:
+    chat: "&c%oyuncu% adlı oyuncunun ihalesi yok."
+  adet-sor-satin:
+    chat: "&7%urun% &8| &7Satıcı: &f%satici% &8| &7Adet fiyatı: &a%fiyat% &8| &7Mevcut: &f%adet%\n&eKaç adet almak istiyorsun? Sohbete sayı yaz. &7(iptal için '%iptal%')"
+  fiyat-sor:
+    chat: "&7Mevcut fiyat: &c%eski%&7. &eYeni fiyatı sohbete yaz. &7(iptal için '%iptal%')"
+  adet-sor:
+    chat: "&7Mevcut adet: &c%eski%&7. &eYeni adedi sohbete yaz. &7(iptal için '%iptal%')"
+  fiyat-degisti:
+    chat: "&aFiyat değişti: &c%eski% &7→ &a%yeni%"
+  adet-degisti:
+    chat: "&aAdet değişti: &c%eski% &7→ &a%yeni%"
+  adet-ayni:
+    chat: "&eAdet aynı, işlem iptal edildi."
+  envanterde-yok:
+    chat: "&cEnvanterinde artırmak için yeterli aynı eşya yok. Gereken ek: &f%gereken%"
+  ihale-kaldirildi:
+    chat: "&aİhale kaldırıldı, eşyalar envanterine verildi."
+    baslik: "&aİhale Kaldırıldı"
+  satildi-bildirim:
+    chat: "&a%alici% ihaledeki &f%urun% &7x&f%adet% &aeşyanı satın aldı! &7Kazanç: &f%fiyat%"
