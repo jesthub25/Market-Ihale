@@ -478,7 +478,7 @@ async function main () {
   const chat = ali.chatLog
   const added = await said(ali, 'ihaleye eklendi')
   const saved = fs.readFileSync(ihalePath, 'utf8')
-  const kept = saved.includes('EskiOyuncu') && (saved.match(/satici-uuid/g) || []).length === 2
+  const kept = saved.includes('EskiOyuncu') && (saved.match(/satici-uuid: /g) || []).length === 2
   check('okunamayan ihale silinmez', added && kept, kept ? '' : `eklendi: ${added} ${chat} | ${log.match(/.*bozuk1.*/)?.[0]}\n${saved}`)
 
   // --- setler yeniden baslatmadan sonra ---
