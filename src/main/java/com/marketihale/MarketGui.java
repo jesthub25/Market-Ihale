@@ -100,6 +100,17 @@ public class MarketGui {
         open(p, new Holder(Holder.Type.DETAIL, satis, key), 27, g().getString(sec(satis) + ".detay.baslik", "&8Detay"));
     }
 
+    /** Marketteki Sat butonu /sat menusunu acar (gui.yml -> ana-menu.sat.eski-menu: true ise eski alis listesini). */
+    public boolean oldSellMenu() {
+        return g().getBoolean("ana-menu.sat.eski-menu", false);
+    }
+
+    private void openSell(Player p) {
+        if (oldSellMenu()) openList(p, false);
+        else if (!p.hasPermission("sat.kullan")) pl.messages().chat(p, "yetki-yok");
+        else if (p.isOnline()) pl.satGui().open(p);
+    }
+
     // ---------------- Cizim ----------------
 
     private void render(Player p, Holder h) {
@@ -126,6 +137,8 @@ public class MarketGui {
                 Util.fromSection(g().getConfigurationSection("ana-menu.satin-al"), Material.EMERALD, "%oyuncu%", p.getName()));
         put(inv, slot("ana-menu.sat.slot", 15),
                 Util.fromSection(g().getConfigurationSection("ana-menu.sat"), Material.GOLD_INGOT, "%oyuncu%", p.getName()));
+        put(inv, slot("ana-menu.setler.slot", 22),
+                Util.fromSection(g().getConfigurationSection("ana-menu.setler"), Material.DIAMOND_CHESTPLATE, "%oyuncu%", p.getName()));
         put(inv, slot("ana-menu.oyuncu.slot", 13), head(p));
         fill(inv, 0, 27);
     }
@@ -223,7 +236,8 @@ public class MarketGui {
         switch (h.type) {
             case MAIN:
                 if (slot == slot("ana-menu.satin-al.slot", 11)) pl.later(() -> openList(p, true));
-                else if (slot == slot("ana-menu.sat.slot", 15)) pl.later(() -> openList(p, false));
+                else if (slot == slot("ana-menu.setler.slot", 22)) pl.later(() -> pl.setGui().openSets(p));
+                else if (slot == slot("ana-menu.sat.slot", 15)) pl.later(() -> openSell(p));
                 break;
             case LIST:
                 if (slot == slot(sec(h.satis) + ".geri-slot", 22)) {
@@ -297,7 +311,7 @@ public class MarketGui {
             return;
         }
         if (m.giveItem) Util.give(p, tpl, items);
-        runCommands(p, m, qty);
+        for (int i = 0; i < qty; i++) pl.runCommands(p, m.commands);
         boolean removed = false;
         if (!m.unlimited()) {
             m.stock -= qty;
@@ -357,7 +371,7 @@ public class MarketGui {
             ms.send(p, "hata");
             return;
         }
-        runCommands(p, m, qty);
+        for (int i = 0; i < qty; i++) pl.runCommands(p, m.commands);
         boolean removed = false;
         if (!m.unlimited()) {
             m.stock -= qty;
@@ -373,22 +387,6 @@ public class MarketGui {
             pl.getLogger().info(p.getName() + " markete " + Util.itemName(m.item) + " x" + (qty * pack) + " satti (" + total + ")");
         }
         afterChange(p, h, removed);
-    }
-
-    private void runCommands(Player p, MarketItem m, int qty) {
-        if (m.commands == null || m.commands.isEmpty()) return;
-        for (int i = 0; i < qty; i++) {
-            for (String c : m.commands) {
-                String cmd = Util.replace(c, "%player%", p.getName(), "%oyuncu%", p.getName()).trim();
-                if (cmd.startsWith("/")) cmd = cmd.substring(1);
-                if (cmd.isEmpty()) continue;
-                try {
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
-                } catch (Throwable t) {
-                    pl.getLogger().warning("Urun komutu calistirilamadi (" + cmd + "): " + t.getMessage());
-                }
-            }
-        }
     }
 
     private void gift(Player p, MarketItem m) {

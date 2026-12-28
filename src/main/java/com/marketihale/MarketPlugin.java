@@ -18,20 +18,23 @@ import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 public class MarketPlugin extends JavaPlugin {
 
-    private static final String SAT_MARK = "# ==== /sat";
+    private static final String SECTION_MARK = "# ==== /";
 
     private Messages messages;
     private MarketManager market;
     private IhaleManager ihale;
     private FiyatManager fiyat;
+    private SetManager sets;
     private MarketGui marketGui;
     private IhaleGui ihaleGui;
     private SatGui satGui;
+    private SetGui setGui;
     private PromptManager prompts;
     private final Cooldowns cooldowns = new Cooldowns();
     private boolean refreshQueued;
@@ -44,7 +47,7 @@ public class MarketPlugin extends JavaPlugin {
         saveDefaultConfig();
         if (!new File(getDataFolder(), "gui.yml").exists()) saveResource("gui.yml", false);
         configFile = new File(getDataFolder(), "config.yml");
-        addSatSettings();
+        addMissingSettings();
         configKnown = configFile.lastModified();
 
         messages = new Messages(this);
@@ -54,9 +57,12 @@ public class MarketPlugin extends JavaPlugin {
         ihale.load();
         fiyat = new FiyatManager(this);
         fiyat.load();
+        sets = new SetManager(this);
+        sets.load();
         marketGui = new MarketGui(this);
         ihaleGui = new IhaleGui(this);
         satGui = new SatGui(this);
+        setGui = new SetGui(this);
         prompts = new PromptManager(this);
 
         Bukkit.getPluginManager().registerEvents(new GuiListener(this), this);
@@ -68,6 +74,7 @@ public class MarketPlugin extends JavaPlugin {
         register("sat", sc);
         register("sell", sc);
         register("fiyat", sc);
+        register("setmenu", new SetCommand(this));
 
         int sec = getConfig().getInt("dosya-izleme-saniye", 3);
         if (sec > 0) Bukkit.getScheduler().runTaskTimer(this, this::watch, 60L, sec * 20L);
@@ -95,19 +102,37 @@ public class MarketPlugin extends JavaPlugin {
         }
     }
 
-    /** Eski surumden kalan config.yml'ye /sat ayarlarini ekler (mevcut ayarlar ve aciklamalar degismez). */
-    private void addSatSettings() {
-        if (getConfig().isSet("sat")) return;
-        try (InputStream in = getResource("config.yml")) {
-            ByteArrayOutputStream buf = new ByteArrayOutputStream();
-            byte[] b = new byte[4096];
-            for (int n; (n = in.read(b)) > 0; ) buf.write(b, 0, n);
-            String all = new String(buf.toByteArray(), StandardCharsets.UTF_8);
-            String part = "\n\n" + all.substring(all.indexOf(SAT_MARK));
-            Files.write(configFile.toPath(), part.getBytes(StandardCharsets.UTF_8), StandardOpenOption.APPEND);
-            reloadConfig();
-        } catch (IOException e) {
-            getLogger().warning("config.yml'ye /sat ayarlari eklenemedi, varsayilanlar kullaniliyor: " + e.getMessage());
+    /** Eski surumden kalan config.yml'de olmayan bolumleri ekler (mevcut ayarlar ve aciklamalar degismez). */
+    private void addMissingSettings() {
+        for (String key : new String[]{"sat", "set"}) {
+            if (getConfig().isSet(key)) continue;
+            try (InputStream in = getResource("config.yml")) {
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] b = new byte[4096];
+                for (int n; (n = in.read(b)) > 0; ) buf.write(b, 0, n);
+                String all = new String(buf.toByteArray(), StandardCharsets.UTF_8);
+                int from = all.indexOf(SECTION_MARK + key);
+                int to = all.indexOf(SECTION_MARK, from + 1);
+                String part = "\n\n" + all.substring(from, to < 0 ? all.length() : to).trim() + "\n";
+                Files.write(configFile.toPath(), part.getBytes(StandardCharsets.UTF_8), StandardOpenOption.APPEND);
+                reloadConfig();
+            } catch (IOException e) {
+                getLogger().warning("config.yml'ye /" + key + " ayarlari eklenemedi, varsayilanlar kullaniliyor: " + e.getMessage());
+            }
+        }
+    }
+
+    /** Komutlari konsoldan calistirir; biri hata verirse digerleri devam eder. */
+    public void runCommands(Player p, List<String> commands) {
+        for (String c : commands) {
+            String cmd = Util.replace(c, "%player%", p.getName(), "%oyuncu%", p.getName()).trim();
+            if (cmd.startsWith("/")) cmd = cmd.substring(1);
+            if (cmd.isEmpty()) continue;
+            try {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
+            } catch (Throwable t) {
+                getLogger().warning("Urun komutu calistirilamadi (" + cmd + "): " + t.getMessage());
+            }
         }
     }
 
@@ -126,7 +151,8 @@ public class MarketPlugin extends JavaPlugin {
         boolean g = market.changedExternally();
         boolean i = ihale.changedExternally();
         boolean f = fiyat.changedExternally();
-        if (!c && !g && !i && !f) return;
+        boolean s = sets.changedExternally();
+        if (!c && !g && !i && !f && !s) return;
         if (c) {
             reloadConfig();
             configKnown = configFile.lastModified();
@@ -135,12 +161,17 @@ public class MarketPlugin extends JavaPlugin {
         if (g && market.reload()) {
             getLogger().info("gui.yml yenilendi.");
             marketGui.refreshAll();
+            setGui.refreshAll();
         }
         if (i && ihale.reload()) {
             getLogger().info("ihaleler.yml yenilendi.");
             ihaleGui.refreshAll();
         }
         if (f && fiyat.reload()) getLogger().info("fiyatlar.yml yenilendi.");
+        if (s && sets.reload()) {
+            getLogger().info("setler.yml yenilendi.");
+            setGui.refreshAll();
+        }
     }
 
     public void reloadAll() {
@@ -149,8 +180,10 @@ public class MarketPlugin extends JavaPlugin {
         market.reload();
         ihale.reload();
         fiyat.reload();
+        sets.reload();
         marketGui.refreshAll();
         ihaleGui.refreshAll();
+        setGui.refreshAll();
     }
 
     public Economy eco() {
@@ -170,6 +203,7 @@ public class MarketPlugin extends JavaPlugin {
             refreshQueued = false;
             marketGui.refreshAll();
             ihaleGui.refreshAll();
+            setGui.refreshAll();
         });
     }
 
@@ -211,6 +245,14 @@ public class MarketPlugin extends JavaPlugin {
 
     public FiyatManager fiyat() {
         return fiyat;
+    }
+
+    public SetManager sets() {
+        return sets;
+    }
+
+    public SetGui setGui() {
+        return setGui;
     }
 
     public SatGui satGui() {

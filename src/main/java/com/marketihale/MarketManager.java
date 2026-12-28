@@ -8,6 +8,8 @@ import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Map;
@@ -90,9 +92,28 @@ public class MarketManager {
             return false;
         }
         cfg = n;
+        boolean added = addMissing("ana-menu.setler") | addMissing("set-menu");
         read(true);
         read(false);
         known = file.lastModified();
+        if (added) {
+            try {
+                Util.writeYml(file, HEADER, cfg);
+                known = file.lastModified();
+            } catch (IOException e) {
+                pl.getLogger().warning("gui.yml'ye set menusu ayarlari yazilamadi: " + e.getMessage());
+            }
+        }
+        return true;
+    }
+
+    /** Eski surumden kalan gui.yml'de olmayan bolumu varsayilandan ekler. */
+    private boolean addMissing(String path) {
+        if (cfg.isSet(path)) return false;
+        YamlConfiguration def = YamlConfiguration.loadConfiguration(
+                new InputStreamReader(pl.getResource("gui.yml"), StandardCharsets.UTF_8));
+        ConfigurationSection s = def.getConfigurationSection(path);
+        for (String k : s.getKeys(true)) if (!s.isConfigurationSection(k)) cfg.set(path + "." + k, s.get(k));
         return true;
     }
 

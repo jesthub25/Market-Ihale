@@ -245,3 +245,44 @@ sat:
       chat: "&f%urun% &7adet fiyatı: &a%fiyat%"
     kar-uyarisi:
       chat: "&cDikkat: &f%urun% &cmarkette &f%market%&c, /sat fiyatı &f%fiyat%&c. Oyuncular alıp satarak sınırsız para kazanabilir!"
+
+# ==== /setmenu (Set Menüsü) ====
+# Setler, parcalar ve odemeler: setler.yml. Menu yazilari ve lore: gui.yml -> set-menu
+set:
+  onay: true                   # parcaya tiklayinca once onay menusu acilir (yanlis tiklamaya karsi)
+  mesajlar:
+    alindi:
+      chat: "%urun% &asatın alındı. &7Ödenen: &f%odeme%"
+      baslik: "&aSatın Alındı"
+      altbaslik: "%urun%"
+    eksik:
+      chat: "&cEksik: &f%eksik%"
+      baslik: "&cEksiklerin Var"
+      altbaslik: "&f%eksik%"
+    ayar-hatasi:
+      chat: "&cBu parça şu an satışta değil."
+    set-yok:
+      chat: "&c'%set%' adında set yok."
+    parca-yok:
+      chat: "&cBu setin o numarada parçası yok."
+    gecersiz-ad:
+      chat: "&cAd sadece harf, rakam, - ve _ içerebilir (eco olamaz)."
+    malzeme-eklendi:
+      chat: "&aMalzeme kaydedildi: &f%ad% &7= %urun% &7(ödemede &f%ad%:adet &7yaz)"
+    set-kaydedildi:
+      chat: "&aSet kaydedildi: &f%set% &7(%isim%&7)"
+    parca-kaydedildi:
+      chat: "&f%set% #%no% &akaydedildi: %urun% &7- Ödeme: &f%odeme%"
+    odeme-hatali:
+      chat: "&cÖdeme hatalı: &f%hata% &7| Örnek: &feco:90000 altin2:24 DIAMOND:5 &7| Kayıtlı malzemeler: &f%malzemeler%"
+    silindi:
+      chat: "&f%set% &asilindi."
+    urunalis-kapali:
+      chat: "&eSat butonu artık /sat menüsünü açıyor. Fiyat vermek için eşya elindeyken: &f/fiyat ekle <fiyat>"
+    yardim:
+      - "&6Set Menüsü &8(ürün elindeyken)"
+      - "&e/setmenu olustur <set> <görünen isim> &7- eldeki kafayla set açar"
+      - "&e/setmenu malzeme <ad> &7- eldeki eşyayı ödeme malzemesi yapar"
+      - "&e/setmenu parca <set> eco:90000 altin2:24 pixelcoin:8 &7- eldekini parça ekler"
+      - "&e/setmenu odeme <set> <no> eco:50000 DIAMOND:10 &7- ödemeyi değiştirir"
+      - "&e/setmenu sil <set> [no] &7- seti veya parçayı siler"

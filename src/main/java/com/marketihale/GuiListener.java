@@ -29,7 +29,7 @@ public class GuiListener implements Listener {
     }
 
     private boolean ours(InventoryHolder h) {
-        return h instanceof MarketGui.Holder || h instanceof IhaleGui.Holder;
+        return h instanceof MarketGui.Holder || h instanceof IhaleGui.Holder || h instanceof SetGui.Holder;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -50,6 +50,8 @@ public class GuiListener implements Listener {
         try {
             if (h instanceof MarketGui.Holder) {
                 pl.marketGui().click(p, (MarketGui.Holder) h, raw, e.getInventory().getSize());
+            } else if (h instanceof SetGui.Holder) {
+                pl.setGui().click(p, (SetGui.Holder) h, raw);
             } else {
                 pl.ihaleGui().click(p, (IhaleGui.Holder) h, raw, e.getClick());
             }

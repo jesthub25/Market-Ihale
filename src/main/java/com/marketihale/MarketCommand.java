@@ -70,6 +70,10 @@ public class MarketCommand implements TabExecutor {
     /** satis=true: marketin oyunculara sattigi urun (/market urunsatis). false: marketin satin aldigi urun (/market urunalis). */
     private void add(Player p, String[] args, boolean satis) {
         Messages ms = pl.messages();
+        if (!satis && !pl.marketGui().oldSellMenu()) {
+            ms.chat(p, "set.mesajlar.urunalis-kapali");
+            return;
+        }
         String usage = satis ? "kullanim-urunsatis" : "kullanim-urunalis";
         if (args.length < 2) {
             ms.chat(p, usage);

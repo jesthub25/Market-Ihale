@@ -161,6 +161,12 @@ public final class Util {
         return sb.toString();
     }
 
+    /** itemName gibi, ama esyanin kendi renkli adini korur. */
+    public static String displayName(ItemStack i) {
+        ItemMeta m = i.getItemMeta();
+        return m != null && m.hasDisplayName() ? m.getDisplayName().replace(SEC, '&') : itemName(i);
+    }
+
     public static Material mat(String name, Material def) {
         if (name == null || name.isEmpty()) return def;
         Material m = Material.matchMaterial(name);

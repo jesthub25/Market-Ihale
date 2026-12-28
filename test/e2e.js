@@ -131,6 +131,106 @@ const named = components
   ? (minor[1] === 21 && minor[2] >= 5 ? 'diamond[custom_name={text:"Level2"}]' : "diamond[custom_name='{\"text\":\"Level2\"}']")
   : 'diamond{display:{Name:\'{"text":"Level2"}\'}}'
 
+// Dokulu (ozel) kafa
+const texture = Buffer.from('{"textures":{"SKIN":{"url":"http://textures.minecraft.net/texture/6dd89f150943b8a49a5a4b0ca4e4a2a0d5f0d5b2d5a4e4a2a0d5f0d5b2d5a4e4"}}}').toString('base64')
+const head = components
+  ? `player_head[profile={id:[I;1,2,3,4],properties:[{name:"textures",value:"${texture}"}]}]`
+  : `player_head{SkullOwner:{Id:[I;1,2,3,4],Properties:{textures:[{Value:"${texture}"}]}}}`
+
+// Acik menude tiklar; yeni menu acilirsa onu dondurur
+async function clickTo (bot, slot) {
+  const next = new Promise((resolve, reject) => {
+    bot.once('windowOpen', resolve)
+    setTimeout(() => reject(new Error(slot + '. slot menu acmadi; sohbet: ' + bot.chatLog.slice(-3).join(' | '))), 5000)
+  })
+  await bot.clickWindow(slot, 0, 0).catch(() => {})
+  const win = await next
+  await sleep(400)
+  return win
+}
+
+async function giveHold (bot, item, name) {
+  await cmd(`minecraft:clear ${bot.username}`)
+  await cmd(`minecraft:give ${bot.username} ${item} 1`)
+  await until(() => bot.inventory.items().some(i => i.name === name), name + ' gelmedi')
+  await hold(bot, name)
+}
+
+async function sets (admin, ali) {
+  await giveHold(admin, head, 'player_head')
+  ali.chat('/setmenu olustur hile Hile')
+  await sleep(700)
+  if (ali.currentWindow) await close(ali, ali.currentWindow)
+  const yml = () => fs.readFileSync(path.join(PLUGIN, 'setler.yml'), 'utf8')
+  check('yetkisiz set olusturamaz', !yml().includes('hile'))
+  admin.chat('/setmenu olustur ejder &cEjder Seti')
+  check('/setmenu olustur', await said(admin, 'Set kaydedildi'))
+  await giveHold(admin, named, 'diamond')
+  admin.chat('/setmenu malzeme seviye2')
+  check('/setmenu malzeme', await said(admin, 'Malzeme kaydedildi'))
+  await giveHold(admin, 'netherite_chestplate', 'netherite_chestplate')
+  admin.chat('/setmenu parca ejder eco:500 yanlis:3')
+  check('hatali odeme reddedilir', await said(admin, 'Ödeme hatalı') && !yml().includes('NETHERITE'))
+  admin.chat('/setmenu parca ejder eco:500 seviye2:3 GOLD_INGOT:8')
+  check('/setmenu parca', await said(admin, 'kaydedildi'))
+  await giveHold(admin, 'diamond_helmet', 'diamond_helmet')
+  admin.chat('/setmenu parca ejder EMERALD:1')
+  check('ikinci parca', await said(admin, 'kaydedildi') && yml().includes('DIAMOND_HELMET'))
+  await cmd('minecraft:clear Yetkili')
+
+  const state = async () => String([await balance('Ali'), await real('Ali', 'diamond'), await real('Ali', 'gold_ingot'),
+    await real('Ali', 'netherite_chestplate')])
+  await cmd('minecraft:clear Ali')
+  await cmd('eco set Ali 1200')
+  await cmd('minecraft:give Ali diamond 5')
+  await cmd('minecraft:give Ali gold_ingot 16')
+  await cmd(`minecraft:give Ali ${named} 2`)
+  await openWith(ali, '/market')
+  let win = await clickTo(ali, 22)
+  check('marketten set menusu, kafa dokusu', JSON.stringify(win.slots[10]).includes(texture))
+  win = await clickTo(ali, 10)
+  check('parcalar ortali', win.slots[21]?.name === 'netherite_chestplate' && win.slots[23]?.name === 'diamond_helmet')
+  const lore = JSON.stringify(win.slots[21])
+  check('gerekenler lorede', lore.includes('Level2') && lore.includes('Gold Ingot') && lore.includes('500'))
+  ali.chatLog.length = 0
+  await ali.clickWindow(21, 0, 0).catch(() => {})
+  check('eksikse alinmaz (duz elmas sayilmaz)', await said(ali, 'Eksik: 1x') && await state() === '1200,7,16,0', await state())
+  await close(ali, win)
+
+  // Iki alima yetecek malzeme var, onaya pes pese basinca tek alim olmali
+  await cmd(`minecraft:give Ali ${named} 4`)
+  const buyChest = async () => {
+    await openWith(ali, '/setmenu')
+    await clickTo(ali, 10)
+    return clickTo(ali, 21)
+  }
+  win = await buyChest()
+  check('onay menusu', win.inventoryStart === 27)
+  await clickTo(ali, 15)
+  check('vazgecince alinmaz', await state() === '1200,11,16,0', await state())
+  await clickTo(ali, 21)
+  for (let i = 0; i < 4; i++) ali.clickWindow(11, 0, 0).catch(() => {})
+  await sleep(1200)
+  check('karisik odeme bir kez alinir', await state() === '700,8,8,1', await state())
+  if (ali.currentWindow) await close(ali, ali.currentWindow)
+
+  // Yer yok: zumrut yigininin 1'i alinir ama slot bosalmaz -> hicbir sey degismemeli
+  await cmd('minecraft:clear Ali')
+  await cmd('minecraft:give Ali emerald 64')
+  await cmd('minecraft:give Ali dirt 2240', 800)
+  await openWith(ali, '/setmenu')
+  await clickTo(ali, 10)
+  await clickTo(ali, 23)
+  ali.chatLog.length = 0
+  await clickTo(ali, 11)
+  const full = String([await said(ali, 'Envanterin dolu'), await real('Ali', 'emerald'), await real('Ali', 'dirt'), await real('Ali', 'diamond_helmet')])
+  check('envanter dolu: odeme geri gelir', full === 'true,64,2240,0', full)
+  await close(ali, ali.currentWindow)
+
+  // Hazirlik: yeniden baslatmadan sonraki alim
+  await cmd('minecraft:clear Ali')
+}
+
 async function main () {
   await start()
   let admin = await join('Yetkili')
@@ -281,6 +381,18 @@ async function main () {
   await close(ali, win)
   check('marketten 5 adet alim', await balance('Ali') === 480 && count(ali, 'emerald') === 5, `${await balance('Ali')} ${count(ali, 'emerald')}`)
 
+  // --- set menusu ---
+  await sets(admin, ali)
+  await openWith(ali, '/market')
+  win = await clickTo(ali, 15)
+  check('marketteki Sat /sat menusunu acar', win.inventoryStart === 54)
+  await close(ali, win)
+  admin.chat('/market urunalis 5 sinirsiz')
+  check('urunalis yonlendirir', await said(admin, '/fiyat ekle'))
+  await cmd('eco set Ali 480')
+  await cmd('minecraft:give Ali emerald 5')
+  await until(() => count(ali, 'emerald') === 5, 'zumrut')
+
   // --- ihale ---
   await hold(ali, 'emerald')
   ali.chat('/ihale ekle 100 4')
@@ -307,9 +419,15 @@ async function main () {
   const cfgPath = path.join(PLUGIN, 'config.yml')
   const cfg = fs.readFileSync(cfgPath, 'utf8')
   fs.writeFileSync(cfgPath, cfg.slice(0, cfg.indexOf('# ==== /sat')).replace('maks-ihale: 10', 'maks-ihale: 7'))
+  const guiPath = path.join(PLUGIN, 'gui.yml')
+  const gui = fs.readFileSync(guiPath, 'utf8')
+  const oldGui = gui.replace(/^set-menu:\n(?:[ -].*\n)*/m, '').replace(/^ {2}setler:\n(?: {4}.*\n)*/m, '')
+  fs.writeFileSync(guiPath, oldGui)
   await start()
+  const newGui = fs.readFileSync(guiPath, 'utf8')
+  check('eski gui.yml guncellenir', !oldGui.includes('Set Menüsü') && newGui.includes('Set Menüsü') && newGui.includes('Onayla ve satın al'))
   const upgraded = fs.readFileSync(cfgPath, 'utf8')
-  check('eski config.yml guncellenir', upgraded.includes('Kapatınca satılır') && upgraded.includes('maks-ihale: 7') && upgraded.split('\nsat:').length === 2)
+  check('eski config.yml guncellenir', upgraded.includes('Kapatınca satılır') && upgraded.includes('maks-ihale: 7') && upgraded.split('\nsat:').length === 2 && upgraded.split('\nset:').length === 2 && upgraded.includes('Eksiklerin Var'))
   ali = await join('Ali')
   admin = await join('Yetkili')
   check('kapanista esya geri verilir', count(ali, 'emerald') === 9 && await balance('Ali') === 780, `${count(ali, 'emerald')} ${await balance('Ali')}`)
@@ -317,6 +435,19 @@ async function main () {
   await shift(admin, win, 'diamond')
   await close(admin, win)
   check('isimli fiyat yeniden baslatmadan sonra da gecerli', await balance('Yetkili') === 800, String(await balance('Yetkili')))
+
+  // --- setler yeniden baslatmadan sonra ---
+  await cmd('minecraft:clear Ali')
+  await cmd(`minecraft:give Ali ${named} 3`)
+  await cmd('minecraft:give Ali gold_ingot 8')
+  await sleep(500)
+  win = await openWith(ali, '/setmenu')
+  check('kafa dokusu kalici', JSON.stringify(win.slots[10]).includes(texture))
+  await clickTo(ali, 10)
+  await clickTo(ali, 21)
+  await clickTo(ali, 11)
+  const after = String([await balance('Ali'), await real('Ali', 'diamond'), await real('Ali', 'gold_ingot'), await real('Ali', 'netherite_chestplate')])
+  check('yeniden baslatmadan sonra set alimi', after === '280,0,0,1', after)
   await stop()
 
   const bad = log.split('\n').filter(l => /marketihale/i.test(l) && /(ERROR|SEVERE|Exception|Could not|NoSuch|WARN)/.test(l))

@@ -42,7 +42,7 @@ public class Messages {
     }
 
     private String field(String key, String f) {
-        String path = key.startsWith("sat.") ? key : "mesajlar." + key;
+        String path = key.startsWith("sat.") || key.startsWith("set.") ? key : "mesajlar." + key;
         FileConfiguration c = pl.getConfig();
         if (c.isConfigurationSection(path)) return c.getString(path + "." + f);
         if (c.isString(path)) return f.equals("chat") ? c.getString(path) : "";

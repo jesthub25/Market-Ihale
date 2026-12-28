@@ -24,9 +24,18 @@ ana-menu:
     malzeme: GOLD_INGOT
     isim: "&6Sat"
     parlama: true
+    eski-menu: false
     lore:
-      - "&7Marketin satın aldığı ürünleri"
-      - "&7buradan satabilirsin."
+      - "&7Eşyalarını koy, menüyü"
+      - "&7kapatınca satılsın."
+  setler:
+    slot: 22
+    malzeme: DIAMOND_CHESTPLATE
+    isim: "&bSet Menüsü"
+    parlama: true
+    lore:
+      - "&7Özel setlerin parçalarını"
+      - "&7buradan alabilirsin."
 satis:
   baslik: "&8Market &7» &aSatın Al"
   sinirsiz-yazi: "Sınırsız"
@@ -83,3 +92,41 @@ alis:
       lore:
         - "&7Satacağın eşya: &f%esya%"
         - "&7Kazanacağın: &a%toplam%"
+set-menu:
+  baslik: "&8Set Menüsü"
+  geri-slot: 40
+  set-lore:
+    - ""
+    - "&7Parça sayısı: &f%parca%"
+    - ""
+    - "&eTıkla ve parçaları gör"
+  bos:
+    malzeme: BARRIER
+    isim: "&cHenüz set eklenmemiş"
+  parcalar:
+    baslik: "&8Set &7» &8%set%"
+    lore:
+      - ""
+      - "&7Almak için gerekenler:"
+      - "%odemeler%"
+      - ""
+      - "%durum%"
+    esya-var: "&a✔ &f%gerek%x %isim% &8(%var%/%gerek%)"
+    esya-yok: "&c✘ &f%gerek%x %isim% &8(%var%/%gerek%)"
+    eco-var: "&a✔ &f%fiyat%"
+    eco-yok: "&c✘ &f%fiyat% &8(bakiyen: %bakiye%)"
+    alinabilir: "&eTıkla ve satın al"
+    eksik: "&cGerekenler sende yok"
+    ayar-hatasi: "&cŞu an satışta değil"
+  onay:
+    baslik: "&8Satın almayı onayla"
+    onayla:
+      malzeme: LIME_STAINED_GLASS_PANE
+      isim: "&aOnayla ve satın al"
+      lore:
+        - "&7Gerekenler envanterinden alınır."
+    vazgec:
+      malzeme: RED_STAINED_GLASS_PANE
+      isim: "&cVazgeç"
+      lore:
+        - "&7Parçalara geri dön."
