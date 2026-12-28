@@ -170,12 +170,12 @@ async function sets (admin, ali) {
   check('/setmenu malzeme', await said(admin, 'Malzeme kaydedildi'))
   await giveHold(admin, 'netherite_chestplate', 'netherite_chestplate')
   admin.chat('/setmenu parca ejder eco:500 yanlis:3')
-  check('hatali odeme reddedilir', await said(admin, 'Ödeme hatalı') && !yml().includes('NETHERITE'))
+  check('hatali odeme reddedilir', await said(admin, 'Ödeme hatalı') && !/netherite/i.test(yml()))
   admin.chat('/setmenu parca ejder eco:500 seviye2:3 GOLD_INGOT:8')
   check('/setmenu parca', await said(admin, 'kaydedildi'))
   await giveHold(admin, 'diamond_helmet', 'diamond_helmet')
   admin.chat('/setmenu parca ejder EMERALD:1')
-  check('ikinci parca', await said(admin, 'kaydedildi') && yml().includes('DIAMOND_HELMET'))
+  check('ikinci parca', await said(admin, 'kaydedildi') && /diamond_helmet/i.test(yml()))
   await cmd('minecraft:clear Yetkili')
 
   const state = async () => String([await balance('Ali'), await real('Ali', 'diamond'), await real('Ali', 'gold_ingot'),
@@ -191,7 +191,8 @@ async function sets (admin, ali) {
   win = await clickTo(ali, 10)
   check('parcalar ortali', win.slots[21]?.name === 'netherite_chestplate' && win.slots[23]?.name === 'diamond_helmet')
   const lore = JSON.stringify(win.slots[21])
-  check('gerekenler lorede', lore.includes('Level2') && lore.includes('Gold Ingot') && lore.includes('500'))
+  check('gerekenler lorede', lore.includes('Level2') && lore.includes('Gold Ingot') && lore.includes('500'),
+    [...lore.replace(/\\/g, '').matchAll(/"text":\{?(?:"type":"string","value":)?"([^"]+)"/g)].map(m => m[1]).join(''))
   ali.chatLog.length = 0
   await ali.clickWindow(21, 0, 0).catch(() => {})
   check('eksikse alinmaz (duz elmas sayilmaz)', await said(ali, 'Eksik: 1x') && await state() === '1200,7,16,0', await state())
