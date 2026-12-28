@@ -1,7 +1,6 @@
 package com.marketihale;
 
 import net.milkbowl.vault.economy.Economy;
-import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -63,14 +62,6 @@ public class MarketGui {
 
     private void put(Inventory inv, int slot, ItemStack it) {
         if (it != null && slot >= 0 && slot < inv.getSize()) inv.setItem(slot, it);
-    }
-
-    private void fill(Inventory inv, int from, int to) {
-        ItemStack f = Util.filler(g().getString("dolgu", "GRAY_STAINED_GLASS_PANE"));
-        if (f == null) return;
-        for (int i = from; i < to && i < inv.getSize(); i++) {
-            if (inv.getItem(i) == null) inv.setItem(i, f.clone());
-        }
     }
 
     private ItemStack backButton() {
@@ -140,7 +131,6 @@ public class MarketGui {
         put(inv, slot("ana-menu.setler.slot", 22),
                 Util.fromSection(g().getConfigurationSection("ana-menu.setler"), Material.DIAMOND_CHESTPLATE, "%oyuncu%", p.getName()));
         put(inv, slot("ana-menu.oyuncu.slot", 13), head(p));
-        fill(inv, 0, 27);
     }
 
     private ItemStack head(Player p) {
@@ -164,7 +154,6 @@ public class MarketGui {
             put(inv, en.getKey() - 1, display(en.getValue(), satis, false));
         }
         put(inv, slot(sec(satis) + ".geri-slot", 22), backButton());
-        fill(inv, 18, 27);
     }
 
     private void renderDetail(Player p, Holder h) {
@@ -181,7 +170,6 @@ public class MarketGui {
             put(inv, slots.get(i), button(p, m, h.satis, amounts.get(i)));
         }
         put(inv, slot(s + ".detay.geri-slot", 18), backButton());
-        fill(inv, 0, 27);
     }
 
     private String stockText(MarketItem m, boolean satis) {
@@ -219,7 +207,7 @@ public class MarketGui {
             if (!m.unlimited()) qty = Math.min(qty, m.stock);
         }
         ConfigurationSection s = g().getConfigurationSection(sec(satis) + ".detay." + (amount <= 0 ? "dugme-tumu" : "dugme"));
-        ItemStack it = Util.fromSection(s, satis ? Material.LIME_STAINED_GLASS_PANE : Material.ORANGE_STAINED_GLASS_PANE,
+        ItemStack it = Util.fromSection(s, satis ? Material.LIME_CONCRETE : Material.ORANGE_CONCRETE,
                 "%miktar%", amount <= 0 ? "Tümü" : String.valueOf(amount),
                 "%adet%", qty,
                 "%esya%", qty * pack,
@@ -305,8 +293,7 @@ public class MarketGui {
             ms.send(p, "envanter-dolu");
             return;
         }
-        EconomyResponse r = e.withdrawPlayer(p, total);
-        if (!r.transactionSuccess()) {
+        if (!pl.withdraw(p, total)) {
             ms.send(p, "para-yetersiz", "%fiyat%", pl.money(total));
             return;
         }
@@ -331,8 +318,7 @@ public class MarketGui {
 
     private void sell(Player p, Holder h, int spec) {
         Messages ms = pl.messages();
-        Economy e = pl.eco();
-        if (e == null) {
+        if (pl.eco() == null) {
             ms.send(p, "ekonomi-yok");
             return;
         }
@@ -365,8 +351,7 @@ public class MarketGui {
         if (qty < 1) return;
         double total = Util.round(m.price * qty);
         Util.remove(p.getInventory(), tpl, qty * pack);
-        EconomyResponse r = e.depositPlayer(p, total);
-        if (!r.transactionSuccess()) {
+        if (!pl.deposit(p, total)) {
             Util.give(p, tpl, qty * pack);
             ms.send(p, "hata");
             return;

@@ -43,7 +43,6 @@ ihale-gui:
   baslik-oyuncu: "&8İhale &7» %oyuncu% &8(%sayfa%/%toplam%)"
   baslik-benim: "&8İhalelerim"
   baslik-duzenle: "&8İhale Düzenle"
-  dolgu: GRAY_STAINED_GLASS_PANE
   lore:
     - ""
     - "&7Satıcı: &f%satici%"
@@ -196,6 +195,10 @@ mesajlar:
     chat: "&cYaratıcı modda ihaleye eşya konulamaz."
   ihale-yok:
     chat: "&cBu ihale artık yok."
+  fiyat-degismis:
+    chat: "&cSatıcı bu ihalenin fiyatını değiştirdi, işlem iptal edildi. Yeni adet fiyatı: &f%fiyat%"
+    baslik: "&cFiyat Değişti"
+    altbaslik: "&7Yeni adet fiyatı: %fiyat%"
   kendi-ihale:
     chat: "&cKendi ihaleni satın alamazsın."
   oyuncu-ihale-yok:

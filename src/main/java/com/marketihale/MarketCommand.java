@@ -79,7 +79,7 @@ public class MarketCommand implements TabExecutor {
             ms.chat(p, usage);
             return;
         }
-        Double price = Util.parsePrice(args[1]);
+        Double price = Util.parsePrice(Util.typed(args[1]));
         if (price == null) {
             ms.chat(p, "gecersiz-fiyat");
             return;
@@ -90,7 +90,7 @@ public class MarketCommand implements TabExecutor {
             if (a.equals("sinirsiz") || a.equals("unlimited") || a.equals("-1") || a.equals("inf")) {
                 stock = -1;
             } else {
-                Integer s = Util.parseInt(a);
+                Integer s = Util.parseInt(Util.typed(a));
                 if (s == null || s < 1 || s > 10000000) {
                     ms.chat(p, "gecersiz-stok");
                     return;

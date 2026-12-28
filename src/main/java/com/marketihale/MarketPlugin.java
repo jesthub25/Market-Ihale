@@ -2,6 +2,7 @@ package com.marketihale;
 
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
@@ -189,6 +190,25 @@ public class MarketPlugin extends JavaPlugin {
     public Economy eco() {
         RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
         return rsp == null ? null : rsp.getProvider();
+    }
+
+    /** Parayi ceker. Ekonomi eklentisi hata firlatsa bile false doner, islem yarim kalmaz. */
+    public boolean withdraw(OfflinePlayer p, double amount) {
+        try {
+            return eco().withdrawPlayer(p, amount).transactionSuccess();
+        } catch (RuntimeException e) {
+            getLogger().severe("Para cekilemedi (" + p.getName() + ", " + amount + "): " + e);
+            return false;
+        }
+    }
+
+    public boolean deposit(OfflinePlayer p, double amount) {
+        try {
+            return eco().depositPlayer(p, amount).transactionSuccess();
+        } catch (RuntimeException e) {
+            getLogger().severe("Para yatirilamadi (" + p.getName() + ", " + amount + "): " + e);
+            return false;
+        }
     }
 
     public String money(double v) {

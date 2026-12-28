@@ -1,6 +1,5 @@
 package com.marketihale;
 
-import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
@@ -168,7 +167,7 @@ public class SatGui {
         total = Util.round(total);
 
         Messages ms = pl.messages();
-        if (!sold.isEmpty() && !pay(p, total)) {
+        if (!sold.isEmpty() && (pl.eco() == null || !pl.deposit(p, total))) {
             giveBack(p, items);
             ms.send(p, "hata");
             return;
@@ -187,17 +186,6 @@ public class SatGui {
             pl.later(() -> {
                 if (p.isOnline()) p.saveData();
             });
-        }
-    }
-
-    private boolean pay(Player p, double total) {
-        Economy e = pl.eco();
-        if (e == null) return false;
-        try {
-            return e.depositPlayer(p, total).transactionSuccess();
-        } catch (RuntimeException ex) {
-            pl.getLogger().severe("/sat odemesi yapilamadi (" + p.getName() + ", " + total + "): " + ex);
-            return false;
         }
     }
 

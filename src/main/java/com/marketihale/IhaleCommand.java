@@ -87,7 +87,7 @@ public class IhaleCommand implements TabExecutor {
             ms.chat(p, "yaratici-engel");
             return;
         }
-        Double price = Util.parsePrice(args[1]);
+        Double price = Util.parsePrice(Util.typed(args[1]));
         double min = pl.getConfig().getDouble("min-fiyat", 0.01);
         double max = pl.getConfig().getDouble("max-fiyat", 1000000000);
         if (price == null || price < min || price > max) {
@@ -105,7 +105,7 @@ public class IhaleCommand implements TabExecutor {
         if (a.equals("hepsi") || a.equals("tumu") || a.equals("all")) {
             amount = have;
         } else {
-            Integer n = Util.parseInt(a);
+            Integer n = Util.parseInt(Util.typed(a));
             if (n == null || n < 1) {
                 ms.chat(p, "gecersiz-sayi");
                 return;

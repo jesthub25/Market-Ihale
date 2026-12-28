@@ -1,4 +1,3 @@
-dolgu: GRAY_STAINED_GLASS_PANE
 geri-buton:
   malzeme: ARROW
   isim: "&cGeri"
@@ -56,7 +55,7 @@ satis:
       - "&7Paket fiyatı: &a%fiyat% &8(%paket% adet)"
       - "&7Stok: &f%stok%"
     dugme:
-      malzeme: LIME_STAINED_GLASS_PANE
+      malzeme: LIME_CONCRETE
       isim: "&a%miktar% Adet Satın Al"
       lore:
         - "&7Alacağın eşya: &f%esya%"
@@ -81,13 +80,13 @@ alis:
       - "&7Alış fiyatı: &a%fiyat% &8(%paket% adet)"
       - "&7Stok: &f%stok%"
     dugme:
-      malzeme: ORANGE_STAINED_GLASS_PANE
+      malzeme: ORANGE_CONCRETE
       isim: "&6%miktar%'li Sat"
       lore:
         - "&7Satacağın eşya: &f%esya%"
         - "&7Kazanacağın: &a%toplam%"
     dugme-tumu:
-      malzeme: RED_STAINED_GLASS_PANE
+      malzeme: RED_CONCRETE
       isim: "&cTümünü Sat"
       lore:
         - "&7Satacağın eşya: &f%esya%"
@@ -121,12 +120,12 @@ set-menu:
   onay:
     baslik: "&8Satın almayı onayla"
     onayla:
-      malzeme: LIME_STAINED_GLASS_PANE
+      malzeme: LIME_CONCRETE
       isim: "&aOnayla ve satın al"
       lore:
         - "&7Gerekenler envanterinden alınır."
     vazgec:
-      malzeme: RED_STAINED_GLASS_PANE
+      malzeme: RED_CONCRETE
       isim: "&cVazgeç"
       lore:
         - "&7Parçalara geri dön."

@@ -51,7 +51,7 @@ public class SatCommand implements TabExecutor {
         }
         String name = Util.itemName(hand);
         if (add) {
-            Double price = Util.parsePrice(args[1]);
+            Double price = Util.parsePrice(Util.typed(args[1]));
             if (price == null || price > pl.getConfig().getDouble("max-fiyat", 1000000000)) {
                 ms.chat(p, "gecersiz-fiyat");
                 return;

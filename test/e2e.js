@@ -11,6 +11,8 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 let log = ''
 let server
 let failed = 0
+let windows = 0
+const glass = [] // cam bulunan menuler
 
 function check (name, ok, extra = '') {
   if (!ok) failed++
@@ -53,6 +55,10 @@ async function join (username) {
   const bot = mineflayer.createBot({ host: '127.0.0.1', port: 25565, username, version, auth: 'offline' })
   bot.chatLog = []
   bot.on('message', m => bot.chatLog.push(m.toString()))
+  bot.on('windowOpen', w => setTimeout(() => {
+    windows++
+    if (JSON.stringify(top(w).map(i => i.name)).includes('glass')) glass.push(JSON.stringify(w.title))
+  }, 250))
   bot.on('error', e => console.log(username, 'hata', e.message))
   bot.on('kicked', r => console.log(username, 'atildi', JSON.stringify(r)))
   await new Promise((resolve, reject) => {
@@ -246,6 +252,10 @@ async function main () {
   check('/fiyat ekle', await said(admin, 'adet fiyatı'))
   const file = fs.readFileSync(path.join(PLUGIN, 'fiyatlar.yml'), 'utf8')
   check('fiyatlar.yml', /DIAMOND: 10\.0/.test(file))
+  admin.chat('/fiyat ekle 1.500')
+  check('1.500 bin bes yuzdur', await said(admin, '1,500'))
+  admin.chat('/fiyat ekle 10')
+  await said(admin, 'adet fiyatı')
   ali.chat('/fiyat ekle 999')
   await sleep(500)
   check('yetkisiz /fiyat calismaz', /DIAMOND: 10\.0/.test(fs.readFileSync(path.join(PLUGIN, 'fiyatlar.yml'), 'utf8')))
@@ -403,6 +413,26 @@ async function main () {
   await openWith(admin, '/ihale')
   await admin.clickWindow(0, 0, 0).catch(() => {})
   check('ihale adet sorar', await said(admin, 'Kaç adet'))
+  // Alici adet yazarken satici fiyati yukseltir
+  const setPrice = async v => {
+    await openWith(ali, '/ihalelerim')
+    await clickTo(ali, 0)
+    ali.chatLog.length = 0
+    await ali.clickWindow(20, 0, 0).catch(() => {})
+    await said(ali, 'Yeni fiyatı')
+    ali.chat(v)
+    await said(ali, 'Fiyat değişti')
+    await sleep(1200)
+    if (ali.currentWindow) await close(ali, ali.currentWindow)
+  }
+  await setPrice('300')
+  admin.chatLog.length = 0
+  admin.chat('3')
+  check('fiyat degisirse satis olmaz', await said(admin, 'fiyatını değiştirdi') && await balance('Yetkili') === 1000 && await real('Yetkili', 'emerald') === 0)
+  await setPrice('100')
+  await openWith(admin, '/ihale')
+  await admin.clickWindow(0, 0, 0).catch(() => {})
+  await said(admin, 'Kaç adet')
   admin.chat('3')
   await sleep(1000)
   check('ihaleden 3 adet alim', await balance('Yetkili') === 700 && await balance('Ali') === 780 && count(admin, 'emerald') === 3)
@@ -423,10 +453,15 @@ async function main () {
   const guiPath = path.join(PLUGIN, 'gui.yml')
   const gui = fs.readFileSync(guiPath, 'utf8')
   const oldGui = gui.replace(/^set-menu:\n(?:[ -].*\n)*/m, '').replace(/^ {2}setler:\n(?: {4}.*\n)*/m, '')
-  fs.writeFileSync(guiPath, oldGui)
+  // Eski surumun camli ayarlari
+  fs.writeFileSync(guiPath, 'dolgu: GRAY_STAINED_GLASS_PANE\n' + oldGui.replace('LIME_CONCRETE', 'LIME_STAINED_GLASS_PANE'))
+  // Okunamayan ihale: baska bir ihale kaydedilince silinmemeli
+  const ihalePath = path.join(PLUGIN, 'ihaleler.yml')
+  fs.appendFileSync(ihalePath, '  bozuk1:\n    satici: EskiOyuncu\n    adet: 3\n')
   await start()
   const newGui = fs.readFileSync(guiPath, 'utf8')
   check('eski gui.yml guncellenir', !oldGui.includes('Set Menüsü') && newGui.includes('Set Menüsü') && newGui.includes('Onayla ve satın al'))
+  check('eski gui.yml camlari kalkar', !/glass|dolgu/i.test(newGui), newGui.match(/.*(glass|dolgu).*/i)?.[0])
   const upgraded = fs.readFileSync(cfgPath, 'utf8')
   check('eski config.yml guncellenir', upgraded.includes('Kapatınca satılır') && upgraded.includes('maks-ihale: 7') && upgraded.split('\nsat:').length === 2 && upgraded.split('\nset:').length === 2 && upgraded.includes('Eksiklerin Var'))
   ali = await join('Ali')
@@ -436,6 +471,13 @@ async function main () {
   await shift(admin, win, 'diamond')
   await close(admin, win)
   check('isimli fiyat yeniden baslatmadan sonra da gecerli', await balance('Yetkili') === 800, String(await balance('Yetkili')))
+
+  await hold(ali, 'emerald')
+  ali.chatLog.length = 0
+  ali.chat('/ihale ekle 10 1')
+  await said(ali, 'ihaleye eklendi')
+  const saved = fs.readFileSync(ihalePath, 'utf8')
+  check('okunamayan ihale silinmez', saved.includes('EskiOyuncu') && (saved.match(/satici-uuid/g) || []).length === 2)
 
   // --- setler yeniden baslatmadan sonra ---
   await cmd('minecraft:clear Ali')
@@ -451,7 +493,8 @@ async function main () {
   check('yeniden baslatmadan sonra set alimi', after === '280,0,0,1', after)
   await stop()
 
-  const bad = log.split('\n').filter(l => /marketihale/i.test(l) && /(ERROR|SEVERE|Exception|Could not|NoSuch|WARN)/.test(l))
+  check('hicbir menude cam yok', windows > 40 && glass.length === 0, `${windows} menu ${glass.slice(0, 3)}`)
+  const bad = log.split('\n').filter(l => /marketihale/i.test(l) && !l.includes('bozuk1') && /(ERROR|SEVERE|Exception|Could not|NoSuch|WARN)/.test(l))
   check('konsolda eklenti hatasi yok', bad.length === 0, bad.slice(0, 10).join('\n'))
 }
 

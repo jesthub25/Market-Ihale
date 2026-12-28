@@ -87,7 +87,7 @@ public class SetCommand implements TabExecutor {
         for (int i = from; i < args.length; i++) {
             int c = args[i].lastIndexOf(':');
             // Nokta yml'de alt bolum demektir, esya adinda olamaz
-            if (c < 1 || args[i].lastIndexOf('.', c) >= 0 || raw.put(args[i].substring(0, c), args[i].substring(c + 1)) != null) {
+            if (c < 1 || args[i].lastIndexOf('.', c) >= 0 || raw.put(args[i].substring(0, c), Util.typed(args[i].substring(c + 1))) != null) {
                 errors.add(args[i]);
             }
         }

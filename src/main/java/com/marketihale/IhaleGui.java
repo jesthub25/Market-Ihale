@@ -57,16 +57,6 @@ public class IhaleGui {
         return pl.messages().text("ihale-gui." + path, def, kv);
     }
 
-    private ItemStack filler() {
-        return Util.filler(pl.getConfig().getString("ihale-gui.dolgu", "GRAY_STAINED_GLASS_PANE"));
-    }
-
-    private void fill(Inventory inv, int from, int to) {
-        ItemStack f = filler();
-        if (f == null) return;
-        for (int i = from; i < to && i < inv.getSize(); i++) if (inv.getItem(i) == null) inv.setItem(i, f.clone());
-    }
-
     private int pages(int total) {
         return Math.max(1, (total + PER_PAGE - 1) / PER_PAGE);
     }
@@ -156,7 +146,6 @@ public class IhaleGui {
         inv.setItem(MINE_BTN, Util.fromSection(sec("ihalelerim"), Material.CHEST, kv));
         if (h.type == Holder.Type.LIST) inv.setItem(BACK_BTN, Util.fromSection(sec("kapat"), Material.BARRIER, kv));
         else inv.setItem(BACK_BTN, Util.fromSection(sec("tum-ihaleler"), Material.ENDER_CHEST, kv));
-        fill(inv, 45, 54);
     }
 
     private void renderMine(Player p, Holder h) {
@@ -167,7 +156,6 @@ public class IhaleGui {
             h.ids[i] = list.get(i).id;
         }
         inv.setItem(MINE_BACK, Util.fromSection(sec("tum-ihaleler"), Material.ENDER_CHEST));
-        fill(inv, 18, 27);
     }
 
     private void renderDetail(Player p, Holder h) {
@@ -183,7 +171,6 @@ public class IhaleGui {
         inv.setItem(DETAIL_AMOUNT, Util.fromSection(sec("adet-degistir"), Material.HOPPER, kv));
         inv.setItem(DETAIL_REMOVE, Util.fromSection(sec("kaldir"), Material.RED_CONCRETE, kv));
         inv.setItem(DETAIL_BACK, Util.fromSection(sec("geri"), Material.ARROW));
-        fill(inv, 0, 27);
     }
 
     /** mode: 0 = herkese acik liste (satin al), 1 = ihalelerim (duzenle ipucu), 2 = detay (ipucu yok) */
@@ -285,10 +272,11 @@ public class IhaleGui {
             return;
         }
         final String id = ih.id;
+        final double price = ih.price;
         if (ih.amount == 1) {
             pl.later(() -> {
                 if (!p.isOnline()) return;
-                pl.ihale().purchase(p, id, 1);
+                pl.ihale().purchase(p, id, 1, price);
                 p.closeInventory();
             });
             return;
@@ -302,7 +290,7 @@ public class IhaleGui {
         final int adet = ih.amount;
         pl.later(() -> {
             p.closeInventory();
-            pl.prompts().start(p, PromptManager.Kind.BUY, id, fromPlayer, owner, page);
+            pl.prompts().start(p, PromptManager.Kind.BUY, id, price, fromPlayer, owner, page);
             pl.messages().chat(p, "adet-sor-satin", "%urun%", urun, "%satici%", satici, "%fiyat%", fiyat,
                     "%adet%", adet, "%iptal%", pl.getConfig().getString("iptal-kelimesi", "iptal"));
         });
@@ -323,14 +311,14 @@ public class IhaleGui {
             final String eski = pl.money(ih.price);
             pl.later(() -> {
                 p.closeInventory();
-                pl.prompts().start(p, PromptManager.Kind.PRICE, id, false, null, 0);
+                pl.prompts().start(p, PromptManager.Kind.PRICE, id, 0, false, null, 0);
                 pl.messages().chat(p, "fiyat-sor", "%eski%", eski, "%iptal%", iptal);
             });
         } else if (slot == DETAIL_AMOUNT) {
             final int eski = ih.amount;
             pl.later(() -> {
                 p.closeInventory();
-                pl.prompts().start(p, PromptManager.Kind.AMOUNT, id, false, null, 0);
+                pl.prompts().start(p, PromptManager.Kind.AMOUNT, id, 0, false, null, 0);
                 pl.messages().chat(p, "adet-sor", "%eski%", eski, "%iptal%", iptal);
             });
         } else if (slot == DETAIL_REMOVE) {

@@ -15,15 +15,18 @@ public class PromptManager {
     public static class Prompt {
         public final Kind kind;
         public final String ihaleId;
+        /** Soru soruldugundaki adet fiyati (sadece BUY icin). */
+        public final double price;
         public final long expires;
         /** Iptal durumunda donulecek liste (sadece BUY icin). */
         public final boolean fromPlayerList;
         public final UUID listOwner;
         public final int page;
 
-        public Prompt(Kind kind, String ihaleId, long expires, boolean fromPlayerList, UUID listOwner, int page) {
+        public Prompt(Kind kind, String ihaleId, double price, long expires, boolean fromPlayerList, UUID listOwner, int page) {
             this.kind = kind;
             this.ihaleId = ihaleId;
+            this.price = price;
             this.expires = expires;
             this.fromPlayerList = fromPlayerList;
             this.listOwner = listOwner;
@@ -43,8 +46,8 @@ public class PromptManager {
         return Math.max(5, pl.getConfig().getInt("sohbet-zaman-asimi", 30)) * 1000L;
     }
 
-    public void start(Player p, Kind kind, String id, boolean fromPlayerList, UUID listOwner, int page) {
-        prompts.put(p.getUniqueId(), new Prompt(kind, id, System.currentTimeMillis() + timeoutMs(), fromPlayerList, listOwner, page));
+    public void start(Player p, Kind kind, String id, double price, boolean fromPlayerList, UUID listOwner, int page) {
+        prompts.put(p.getUniqueId(), new Prompt(kind, id, price, System.currentTimeMillis() + timeoutMs(), fromPlayerList, listOwner, page));
     }
 
     /** Sohbet olayindan cagrilir: varsa ve suresi dolmamissa prompt'u alir ve siler. */
@@ -74,7 +77,12 @@ public class PromptManager {
     public void handle(Player p, Prompt pr, String msg) {
         if (!p.isOnline()) return;
         Messages ms = pl.messages();
-        String t = msg.trim();
+        // Olu oyuncunun envanterine verilen esya kaybolur
+        if (p.isDead()) {
+            ms.send(p, "islem-iptal");
+            return;
+        }
+        String t = Util.typed(msg);
         if (t.equalsIgnoreCase(pl.getConfig().getString("iptal-kelimesi", "iptal"))) {
             ms.send(p, "islem-iptal");
             back(p, pr);
@@ -100,7 +108,7 @@ public class PromptManager {
                     back(p, pr);
                     return;
                 }
-                im.purchase(p, pr.ihaleId, q);
+                im.purchase(p, pr.ihaleId, q, pr.price);
                 return;
             }
             case PRICE: {

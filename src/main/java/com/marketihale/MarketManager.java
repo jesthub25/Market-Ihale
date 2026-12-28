@@ -12,6 +12,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -35,6 +36,8 @@ public class MarketManager {
     private long known;
     private final Map<Integer, MarketItem> satis = new TreeMap<>();
     private final Map<Integer, MarketItem> alis = new TreeMap<>();
+    /** Okunamayan urunler: kaydederken silinmesin diye saklanir. */
+    private final Map<String, Object> unread = new LinkedHashMap<>();
 
     public MarketManager(MarketPlugin pl) {
         this.pl = pl;
@@ -55,7 +58,7 @@ public class MarketManager {
 
     public int firstFree(boolean satisSection) {
         Map<Integer, MarketItem> m = section(satisSection);
-        for (int i = 1; i <= MAX; i++) if (!m.containsKey(i)) return i;
+        for (int i = 1; i <= MAX; i++) if (!m.containsKey(i) && !unread.containsKey((satisSection ? "satis" : "alis") + ".urunler." + i)) return i;
         return -1;
     }
 
@@ -92,16 +95,16 @@ public class MarketManager {
             return false;
         }
         cfg = n;
-        boolean added = addMissing("ana-menu.setler") | addMissing("set-menu");
+        boolean changed = addMissing("ana-menu.setler") | addMissing("set-menu") | removeGlass();
         read(true);
         read(false);
         known = file.lastModified();
-        if (added) {
+        if (changed) {
             try {
                 Util.writeYml(file, HEADER, cfg);
                 known = file.lastModified();
             } catch (IOException e) {
-                pl.getLogger().warning("gui.yml'ye set menusu ayarlari yazilamadi: " + e.getMessage());
+                pl.getLogger().warning("gui.yml guncellenemedi: " + e.getMessage());
             }
         }
         return true;
@@ -117,10 +120,25 @@ public class MarketManager {
         return true;
     }
 
+    /** Eski gui.yml'deki dolgu ayarini ve cam butonlari kaldirir. */
+    private boolean removeGlass() {
+        boolean changed = cfg.isSet("dolgu");
+        cfg.set("dolgu", null);
+        String[][] buttons = {{"satis.detay.dugme", "LIME"}, {"alis.detay.dugme", "ORANGE"}, {"alis.detay.dugme-tumu", "RED"},
+                {"set-menu.onay.onayla", "LIME"}, {"set-menu.onay.vazgec", "RED"}};
+        for (String[] b : buttons) {
+            if (!cfg.getString(b[0] + ".malzeme", "").endsWith("GLASS_PANE")) continue;
+            cfg.set(b[0] + ".malzeme", b[1] + "_CONCRETE");
+            changed = true;
+        }
+        return changed;
+    }
+
     private void read(boolean satisSection) {
         Map<Integer, MarketItem> map = section(satisSection);
         map.clear();
         String sec = satisSection ? "satis" : "alis";
+        unread.keySet().removeIf(k -> k.startsWith(sec + "."));
         ConfigurationSection root = cfg.getConfigurationSection(sec + ".urunler");
         if (root == null) return;
         for (String k : root.getKeys(false)) {
@@ -129,21 +147,25 @@ public class MarketManager {
                 key = Integer.parseInt(k);
             } catch (NumberFormatException e) {
                 pl.getLogger().warning(sec + ".urunler." + k + " gecersiz slot, atlandi.");
+                unread.put(sec + ".urunler." + k, root.get(k));
                 continue;
             }
             ConfigurationSection s = root.getConfigurationSection(k);
             if (key < 1 || key > MAX || s == null) {
                 pl.getLogger().warning(sec + ".urunler." + k + " atlandi (slot 1-" + MAX + " olmali).");
+                unread.put(sec + ".urunler." + k, root.get(k));
                 continue;
             }
             ItemStack item = s.getItemStack("esya");
             if (item == null || item.getType() == Material.AIR) {
                 pl.getLogger().warning(sec + ".urunler." + k + " esya verisi okunamadi, atlandi.");
+                unread.put(sec + ".urunler." + k, s);
                 continue;
             }
             double price = s.getDouble("fiyat", 0);
             if (price <= 0) {
                 pl.getLogger().warning(sec + ".urunler." + k + " fiyat gecersiz, atlandi.");
+                unread.put(sec + ".urunler." + k, s);
                 continue;
             }
             MarketItem m = new MarketItem();
@@ -169,6 +191,7 @@ public class MarketManager {
         cfg.set("alis.urunler", null);
         write("satis.urunler", satis);
         write("alis.urunler", alis);
+        for (Map.Entry<String, Object> en : unread.entrySet()) if (!cfg.isSet(en.getKey())) cfg.set(en.getKey(), en.getValue());
         try {
             Util.writeYml(file, HEADER, cfg);
             known = file.lastModified();

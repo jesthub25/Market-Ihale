@@ -114,6 +114,12 @@ public final class Util {
         return s;
     }
 
+    /** Oyuncunun yazdigi sayi: 90.000 ve 90,000 doksan bindir (doksan degil). */
+    public static String typed(String s) {
+        s = s.trim();
+        return s.matches("[1-9]\\d{0,2}([.,]\\d{3})+") ? s.replaceAll("[.,]", "") : s;
+    }
+
     public static Integer parseInt(String s) {
         try {
             return Integer.parseInt(s.trim());
@@ -199,18 +205,6 @@ public final class Util {
             }
         } catch (Throwable ignored) {
         }
-    }
-
-    public static ItemStack filler(String matName) {
-        Material m = mat(matName, Material.GRAY_STAINED_GLASS_PANE);
-        if (m == Material.AIR) return null;
-        ItemStack it = new ItemStack(m);
-        ItemMeta meta = it.getItemMeta();
-        if (meta != null) {
-            meta.setDisplayName(" ");
-            it.setItemMeta(meta);
-        }
-        return it;
     }
 
     /** yml bolumunden esya olusturur: malzeme, isim, lore, adet, parlama. */

@@ -96,8 +96,6 @@ public class SetGui {
         if (h.type == Holder.Type.SETS) renderSets(inv);
         else if (h.type == Holder.Type.PIECES) renderPieces(p, inv, h.set);
         else renderConfirm(p, inv, h);
-        ItemStack f = Util.filler(g().getString("dolgu", "GRAY_STAINED_GLASS_PANE"));
-        for (int i = 0; f != null && i < inv.getSize(); i++) if (inv.getItem(i) == null) inv.setItem(i, f);
     }
 
     private void back(Inventory inv) {
@@ -160,8 +158,8 @@ public class SetGui {
         SetManager.Piece piece = pl.sets().piece(h.set, h.no);
         if (piece == null) return;
         inv.setItem(CONFIRM_ITEM, display(p, piece, false));
-        inv.setItem(CONFIRM_YES, Util.fromSection(g().getConfigurationSection("set-menu.onay.onayla"), Material.LIME_STAINED_GLASS_PANE));
-        inv.setItem(CONFIRM_NO, Util.fromSection(g().getConfigurationSection("set-menu.onay.vazgec"), Material.RED_STAINED_GLASS_PANE));
+        inv.setItem(CONFIRM_YES, Util.fromSection(g().getConfigurationSection("set-menu.onay.onayla"), Material.LIME_CONCRETE));
+        inv.setItem(CONFIRM_NO, Util.fromSection(g().getConfigurationSection("set-menu.onay.vazgec"), Material.RED_CONCRETE));
     }
 
     /** Parcanin kendisi + altinda gerekenler (oyuncudaki miktarlarla). */
@@ -288,7 +286,7 @@ public class SetGui {
         int amount = piece.item.getAmount();
         String fail = null;
         if (piece.giveItem && !Util.hasSpace(inv, one, amount)) fail = "envanter-dolu";
-        else if (piece.cost.eco > 0 && !withdraw(p, piece.cost.eco)) fail = "hata";
+        else if (piece.cost.eco > 0 && !pl.withdraw(p, piece.cost.eco)) fail = "hata";
         if (fail != null) {
             for (int i = 0; i < before.length; i++) inv.setItem(i, before[i]);
             ms.send(p, fail);
@@ -300,15 +298,6 @@ public class SetGui {
         if (pl.getConfig().getBoolean("log-islemler", true)) {
             pl.getLogger().info(p.getName() + " set parcasi aldi: " + set + " / " + Util.itemName(piece.item) + " <- "
                     + ChatColor.stripColor(Util.color(describe(piece.cost))));
-        }
-    }
-
-    private boolean withdraw(Player p, double amount) {
-        try {
-            return pl.eco().withdrawPlayer(p, amount).transactionSuccess();
-        } catch (RuntimeException ex) {
-            pl.getLogger().severe("Set odemesi alinamadi (" + p.getName() + ", " + amount + "): " + ex);
-            return false;
         }
     }
 

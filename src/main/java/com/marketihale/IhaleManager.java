@@ -1,7 +1,6 @@
 package com.marketihale;
 
 import net.milkbowl.vault.economy.Economy;
-import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -40,6 +39,8 @@ public class IhaleManager {
     private final File file;
     private long known;
     private final Map<String, Ihale> map = new LinkedHashMap<>();
+    /** Okunamayan ihaleler: kaydederken silinmesin (esya kaybolmasin) diye saklanir. */
+    private final Map<String, Object> unread = new LinkedHashMap<>();
     private List<Ihale> sortedCache;
 
     public IhaleManager(MarketPlugin pl) {
@@ -87,6 +88,7 @@ public class IhaleManager {
             return false;
         }
         map.clear();
+        unread.clear();
         sortedCache = null;
         ConfigurationSection root = n.getConfigurationSection("ihaleler");
         if (root != null) {
@@ -99,6 +101,7 @@ public class IhaleManager {
                 String uuid = s.getString("satici-uuid", "");
                 if (item == null || item.getType() == Material.AIR || amount < 1 || price <= 0 || uuid.isEmpty()) {
                     pl.getLogger().warning("ihaleler.yml: '" + id + "' gecersiz, atlandi.");
+                    unread.put(id, s);
                     continue;
                 }
                 Ihale ih = new Ihale(id);
@@ -106,6 +109,7 @@ public class IhaleManager {
                     ih.owner = UUID.fromString(uuid);
                 } catch (IllegalArgumentException e) {
                     pl.getLogger().warning("ihaleler.yml: '" + id + "' satici-uuid gecersiz, atlandi.");
+                    unread.put(id, s);
                     continue;
                 }
                 ih.ownerName = s.getString("satici", "?");
@@ -136,7 +140,8 @@ public class IhaleManager {
             y.set(b + ".olusturma-tarih", df.format(new Date(ih.created)));
             y.set(b + ".item", ih.item);
         }
-        if (map.isEmpty()) y.createSection("ihaleler");
+        for (Map.Entry<String, Object> en : unread.entrySet()) y.set("ihaleler." + en.getKey(), en.getValue());
+        if (map.isEmpty() && unread.isEmpty()) y.createSection("ihaleler");
         try {
             Util.writeYml(file, HEADER, y);
             known = file.lastModified();
@@ -211,7 +216,7 @@ public class IhaleManager {
         String id;
         do {
             id = UUID.randomUUID().toString().substring(0, 8);
-        } while (map.containsKey(id));
+        } while (map.containsKey(id) || unread.containsKey(id));
         Ihale ih = new Ihale(id);
         ih.owner = p.getUniqueId();
         ih.ownerName = p.getName();
@@ -226,7 +231,8 @@ public class IhaleManager {
         return ih;
     }
 
-    public boolean purchase(Player p, String id, int qty) {
+    /** expected: alicinin gordugu adet fiyati. Satici bu arada degistirdiyse satis yapilmaz. */
+    public boolean purchase(Player p, String id, int qty, double expected) {
         Messages ms = pl.messages();
         if (cooling(p, "ihale-satin", pl.getConfig().getLong("bekleme.ihale-satin-alma-ms", 500L))) return false;
         Economy e = pl.eco();
@@ -237,6 +243,10 @@ public class IhaleManager {
         Ihale ih = map.get(id);
         if (ih == null) {
             ms.send(p, "ihale-yok");
+            return false;
+        }
+        if (ih.price != expected) {
+            ms.send(p, "fiyat-degismis", "%fiyat%", pl.money(ih.price));
             return false;
         }
         if (qty < 1 || qty > ih.amount) {
@@ -256,17 +266,15 @@ public class IhaleManager {
             ms.send(p, "envanter-dolu");
             return false;
         }
-        EconomyResponse w = e.withdrawPlayer(p, total);
-        if (!w.transactionSuccess()) {
+        if (!pl.withdraw(p, total)) {
             ms.send(p, "para-yetersiz", "%fiyat%", pl.money(total));
             return false;
         }
         double tax = Math.max(0, Math.min(100, pl.getConfig().getDouble("vergi-yuzde", 0)));
         double payout = Util.round(total * (1.0 - tax / 100.0));
         OfflinePlayer seller = Bukkit.getOfflinePlayer(ih.owner);
-        EconomyResponse d = e.depositPlayer(seller, payout);
-        if (!d.transactionSuccess()) {
-            e.depositPlayer(p, total);
+        if (payout > 0 && !pl.deposit(seller, payout)) {
+            pl.deposit(p, total);
             ms.send(p, "hata");
             return false;
         }

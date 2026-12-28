@@ -43,10 +43,10 @@ Vault tabanlı **Market**, **İhale** (açık satış), **/sat** ve **Set Menüs
 Yml'ler `dosya-izleme-saniye` aralığıyla otomatik izlenir. Bozuk bir yml kaydedilirse bellekteki veri korunur, konsola uyarı düşer.
 
 ## Test
-Her commit'te eklenti gerçek sunucularda (1.16.5, 1.18.2 Purpur, 1.20.4, 1.21.1, 1.21.8) botlarla denenir: `test/e2e.js`.
+Her commit'te eklenti gerçek sunucularda (1.16.5, 1.18.2 Purpur, 1.20.4, 1.21.1, 1.21.8, 1.21.11) botlarla denenir: `test/e2e.js`.
 
 ## Build
 ```
 mvn clean package
 ```
-Çıktı: `target/MarketIhale-<sürüm>.jar`. GitHub'a `v1.4.0` gibi bir tag atılırsa Actions jar'ı derler, testler geçerse Release'e ekler.
+Çıktı: `target/MarketIhale-<sürüm>.jar`. GitHub'a `v1.4.1` gibi bir tag atılırsa Actions jar'ı derler, testler geçerse Release'e ekler.
