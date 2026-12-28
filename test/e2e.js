@@ -475,9 +475,11 @@ async function main () {
   await hold(ali, 'emerald')
   ali.chatLog.length = 0
   ali.chat('/ihale ekle 10 1')
-  await said(ali, 'ihaleye eklendi')
+  const chat = ali.chatLog
+  const added = await said(ali, 'ihaleye eklendi')
   const saved = fs.readFileSync(ihalePath, 'utf8')
-  check('okunamayan ihale silinmez', saved.includes('EskiOyuncu') && (saved.match(/satici-uuid/g) || []).length === 2)
+  const kept = saved.includes('EskiOyuncu') && (saved.match(/satici-uuid/g) || []).length === 2
+  check('okunamayan ihale silinmez', added && kept, kept ? '' : `eklendi: ${added} ${chat} | ${log.match(/.*bozuk1.*/)?.[0]}\n${saved}`)
 
   // --- setler yeniden baslatmadan sonra ---
   await cmd('minecraft:clear Ali')
